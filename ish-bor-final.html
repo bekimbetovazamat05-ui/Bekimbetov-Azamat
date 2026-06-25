@@ -1,0 +1,2042 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Ish Bor — Qoraqalpog'iston va O'zbekiston bo'yicha #1 ish topish platformasi">
+<title>Ish Bor — Qoraqalpog'iston #1 Platforma</title>
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<!-- Leaflet for real map -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+
+<style>
+/* ═══════════════════════════════════════════
+   RESET & TOKENS
+═══════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: 'DM Sans', system-ui, sans-serif;
+  background: #050A14;
+  color: #D0DFF0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+a { text-decoration: none; color: inherit; }
+button { font-family: inherit; cursor: pointer; border: none; outline: none; }
+input, textarea, select { font-family: inherit; outline: none; }
+img { max-width: 100%; }
+
+:root {
+  /* Brand */
+  --jade: #00FFB2;
+  --jade-dim: #00CC8E;
+  --jade-deep: #008F63;
+  --jade-glow: rgba(0,255,178,0.15);
+  --jade-ultra: rgba(0,255,178,0.06);
+
+  /* Warm accent */
+  --gold: #F5C842;
+  --gold-dim: rgba(245,200,66,0.15);
+
+  /* Danger */
+  --rose: #FF4D6D;
+  --rose-dim: rgba(255,77,109,0.12);
+
+  /* Surfaces */
+  --bg-0: #050A14;
+  --bg-1: #080F1E;
+  --bg-2: #0C1628;
+  --bg-3: #101D33;
+  --bg-4: #152340;
+
+  /* Borders */
+  --b0: rgba(0,255,178,0.07);
+  --b1: rgba(0,255,178,0.14);
+  --b2: rgba(0,255,178,0.28);
+  --b3: rgba(0,255,178,0.48);
+
+  /* Text */
+  --t0: #F0F8FF;
+  --t1: #B8CFEA;
+  --t2: #6B8BAA;
+  --t3: #3D5570;
+
+  /* Radius */
+  --r-xs: 6px; --r-sm: 10px; --r-md: 14px; --r-lg: 20px; --r-xl: 28px;
+
+  /* Shadows */
+  --sh-card: 0 4px 24px rgba(0,0,0,0.4), 0 1px 0 rgba(255,255,255,0.03);
+  --sh-glow: 0 0 40px rgba(0,255,178,0.12);
+  --sh-btn: 0 4px 20px rgba(0,255,178,0.25), 0 0 0 1px rgba(0,255,178,0.3);
+  --sh-btn-hover: 0 8px 32px rgba(0,255,178,0.35), 0 0 0 1px var(--jade);
+
+  /* Transitions */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --fast: 0.18s;
+  --mid: 0.32s;
+  --slow: 0.55s;
+}
+
+/* ═══════════════════════════════════════════
+   ATMOSPHERIC BACKGROUND
+═══════════════════════════════════════════ */
+.bg-atmosphere {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+}
+.bg-orb {
+  position: absolute; border-radius: 50%;
+  filter: blur(80px);
+  animation: orbDrift 12s ease-in-out infinite alternate;
+}
+.bg-orb-1 {
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(0,255,178,0.07) 0%, transparent 70%);
+  top: -200px; left: -100px;
+  animation-duration: 15s;
+}
+.bg-orb-2 {
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(0,200,140,0.05) 0%, transparent 70%);
+  bottom: -100px; right: -50px;
+  animation-duration: 18s; animation-delay: -6s;
+}
+.bg-orb-3 {
+  width: 350px; height: 350px;
+  background: radial-gradient(circle, rgba(245,200,66,0.04) 0%, transparent 70%);
+  top: 40%; right: 20%;
+  animation-duration: 22s; animation-delay: -3s;
+}
+@keyframes orbDrift {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(40px, 30px) scale(1.08); }
+}
+
+.bg-grid {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(0,255,178,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,178,0.02) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse 90% 90% at 50% 50%, black 20%, transparent 100%);
+}
+
+.bg-noise {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.35;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+}
+
+/* ═══════════════════════════════════════════
+   PROGRESS BAR
+═══════════════════════════════════════════ */
+#progress-bar {
+  position: fixed; top: 0; left: 0; z-index: 9999;
+  height: 2px; width: 16.66%;
+  background: linear-gradient(90deg, transparent, var(--jade), var(--jade-dim), transparent);
+  transition: width 0.6s var(--ease);
+  box-shadow: 0 0 24px var(--jade), 0 0 48px rgba(0,255,178,0.12);
+}
+#progress-bar::after {
+  content: '';
+  position: absolute; right: -4px; top: -5px;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--jade);
+  box-shadow: 0 0 20px var(--jade), 0 0 40px var(--jade-glow);
+  animation: trailPulse 1.5s ease infinite;
+}
+@keyframes trailPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.4); opacity: 0.7; }
+}
+
+/* ═══════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════ */
+.nav {
+  position: fixed; top: 2px; left: 0; right: 0; z-index: 500;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 32px; height: 64px;
+  background: rgba(5,10,20,0.82);
+  backdrop-filter: blur(28px) saturate(1.8) brightness(1.1);
+  -webkit-backdrop-filter: blur(28px) saturate(1.8) brightness(1.1);
+  border-bottom: 1px solid var(--b0);
+}
+.nav::after {
+  content: '';
+  position: absolute; bottom: 0; left: 10%; right: 10%; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--jade-glow), transparent);
+}
+
+.nav-logo {
+  display: flex; align-items: center; gap: 12px; cursor: pointer;
+  font-family: 'Syne', sans-serif;
+}
+.logo-icon {
+  position: relative; width: 36px; height: 36px; border-radius: 11px;
+  background: linear-gradient(135deg, var(--jade), var(--jade-dim));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: 800; color: #050A14;
+  box-shadow: var(--sh-btn), inset 0 1px 0 rgba(255,255,255,0.2);
+  animation: logoPulse 4s ease-in-out infinite;
+  transition: transform 0.2s var(--spring);
+}
+.logo-icon:hover { transform: scale(1.05) rotate(-2deg); }
+@keyframes logoPulse {
+  0%, 100% { box-shadow: var(--sh-btn); }
+  50% { box-shadow: 0 0 32px rgba(0,255,178,0.4), 0 0 0 1px var(--jade); }
+}
+.logo-text { font-size: 20px; font-weight: 700; color: var(--t0); letter-spacing: -0.8px; }
+.logo-text span { color: var(--jade); }
+
+.nav-tabs {
+  display: flex; gap: 2px; list-style: none;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--b0); border-radius: 12px; padding: 4px;
+}
+.nav-tabs li button {
+  background: none; font-family: 'DM Sans', sans-serif;
+  font-size: 12px; font-weight: 500; color: var(--t2);
+  padding: 7px 14px; border-radius: 8px;
+  transition: all var(--fast) var(--ease);
+  display: flex; align-items: center; gap: 6px; white-space: nowrap;
+}
+.nav-tabs li button:hover { color: var(--t1); background: rgba(255,255,255,0.04); }
+.nav-tabs li button.active {
+  background: rgba(0,255,178,0.1); color: var(--jade);
+  box-shadow: inset 0 0 0 1px rgba(0,255,178,0.18);
+}
+.step-num {
+  width: 18px; height: 18px; border-radius: 5px;
+  background: rgba(0,255,178,0.12); color: var(--jade);
+  font-size: 9px; font-weight: 700; font-family: 'JetBrains Mono', monospace;
+  display: flex; align-items: center; justify-content: center;
+  transition: all var(--fast) var(--ease);
+}
+.nav-tabs li button.active .step-num { background: var(--jade); color: #050A14; }
+
+.nav-meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; color: var(--t2);
+  display: flex; align-items: center; gap: 6px;
+}
+.nav-meta strong { color: var(--jade); font-size: 13px; font-weight: 500; }
+
+/* ═══════════════════════════════════════════
+   PAGES
+═══════════════════════════════════════════ */
+.page {
+  display: none; min-height: 100vh;
+  padding: 90px 20px 80px;
+  position: relative; z-index: 1;
+}
+.page.active {
+  display: flex; flex-direction: column; align-items: center;
+  animation: pageReveal 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes pageReveal {
+  from { opacity: 0; transform: translateY(24px) scale(0.99); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+.page-inner { width: 100%; max-width: 780px; }
+
+/* Staggered children animation */
+.page.active .card { animation: cardReveal 0.5s var(--ease) both; }
+.page.active .card:nth-child(1) { animation-delay: 0.05s; }
+.page.active .card:nth-child(2) { animation-delay: 0.12s; }
+.page.active .card:nth-child(3) { animation-delay: 0.19s; }
+.page.active .card:nth-child(4) { animation-delay: 0.26s; }
+@keyframes cardReveal {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ═══════════════════════════════════════════
+   TYPOGRAPHY SYSTEM
+═══════════════════════════════════════════ */
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; font-weight: 600; letter-spacing: 3px;
+  text-transform: uppercase; color: var(--jade); margin-bottom: 16px;
+  opacity: 0.85;
+}
+.eyebrow::before {
+  content: ''; width: 24px; height: 1px; background: var(--jade);
+}
+
+.heading-xl {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(28px, 5vw, 50px); font-weight: 800;
+  color: var(--t0); line-height: 1.06; letter-spacing: -2px;
+  margin-bottom: 14px;
+}
+.heading-xl em { font-style: normal; color: var(--jade); }
+.heading-xl .line2 { display: block; }
+
+.lead {
+  font-size: 14px; color: var(--t1); line-height: 1.75;
+  margin-bottom: 36px; max-width: 580px; font-weight: 400;
+}
+
+/* ═══════════════════════════════════════════
+   LIVE BADGE
+═══════════════════════════════════════════ */
+.live-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(0,255,178,0.07); border: 1px solid rgba(0,255,178,0.18);
+  border-radius: 100px; padding: 6px 14px; margin-bottom: 20px;
+  font-size: 10px; color: var(--jade); font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.5px;
+}
+.live-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--jade);
+  box-shadow: 0 0 6px var(--jade);
+  animation: livePulse 1.6s ease-in-out infinite;
+}
+@keyframes livePulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.3; transform: scale(0.8); } }
+
+/* ═══════════════════════════════════════════
+   CARD SYSTEM
+═══════════════════════════════════════════ */
+.card {
+  background: var(--bg-1);
+  border: 1px solid var(--b0);
+  border-radius: var(--r-xl);
+  padding: 28px 30px;
+  margin-bottom: 16px;
+  transition: border-color var(--mid) var(--ease), background var(--mid) var(--ease), box-shadow var(--mid) var(--ease);
+  position: relative; overflow: hidden;
+}
+.card::before {
+  content: '';
+  position: absolute; top: 0; left: 15%; right: 15%; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0,255,178,0.35), transparent);
+  opacity: 0; transition: opacity var(--mid) var(--ease);
+}
+.card:hover { background: var(--bg-2); border-color: var(--b1); box-shadow: var(--sh-card); }
+.card:hover::before { opacity: 1; }
+
+.card-header {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; font-weight: 600; letter-spacing: 3px;
+  text-transform: uppercase; color: var(--jade);
+  margin-bottom: 20px;
+  display: flex; align-items: center; gap: 10px;
+}
+.card-header::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--b1), transparent); }
+
+/* Glass card variant */
+.card-glass {
+  background: rgba(255,255,255,0.025);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: var(--r-xl);
+  padding: 28px 30px; margin-bottom: 16px;
+  position: relative; overflow: hidden;
+  transition: all var(--mid) var(--ease);
+}
+.card-glass:hover { background: rgba(255,255,255,0.04); border-color: var(--b1); }
+
+/* ═══════════════════════════════════════════
+   FORM SYSTEM
+═══════════════════════════════════════════ */
+.form-group { margin-bottom: 18px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+.form-label {
+  display: block; font-size: 10px; font-weight: 600; color: var(--t2);
+  margin-bottom: 8px; letter-spacing: 0.8px; text-transform: uppercase;
+  font-family: 'JetBrains Mono', monospace;
+}
+.req-star { color: var(--rose); font-size: 9px; margin-left: 3px; }
+
+.input-wrap { position: relative; }
+.input {
+  width: 100%; background: rgba(8,15,30,0.9);
+  border: 1px solid rgba(0,255,178,0.1);
+  border-radius: var(--r-sm); padding: 12px 16px;
+  font-size: 14px; color: var(--t0); transition: all var(--fast) var(--ease);
+  -webkit-appearance: none;
+}
+.input::placeholder { color: rgba(107,139,170,0.45); }
+.input:focus {
+  border-color: var(--jade);
+  background: rgba(0,255,178,0.04);
+  box-shadow: 0 0 0 3px rgba(0,255,178,0.08), 0 0 20px rgba(0,255,178,0.05);
+}
+.input.invalid { border-color: rgba(255,77,109,0.5); box-shadow: 0 0 0 3px rgba(255,77,109,0.07); }
+.input-icon {
+  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+  font-size: 14px; color: var(--t2); pointer-events: none;
+  transition: color var(--fast) var(--ease);
+}
+.input:focus ~ .input-icon { color: var(--jade); }
+
+textarea.input { resize: vertical; min-height: 92px; line-height: 1.65; }
+select.input {
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2300FFB2' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center;
+  padding-right: 40px;
+}
+select.input option { background: #0C1628; color: var(--t0); }
+
+.error-text {
+  font-size: 10px; color: var(--rose); margin-top: 5px;
+  display: none; font-family: 'JetBrains Mono', monospace;
+}
+
+/* ═══════════════════════════════════════════
+   PROFESSION CHECKBOXES
+═══════════════════════════════════════════ */
+.check-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(162px, 1fr));
+  gap: 8px;
+}
+.check-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 14px;
+  background: rgba(8,15,30,0.7);
+  border: 1px solid var(--b0);
+  border-radius: var(--r-sm);
+  cursor: pointer; user-select: none;
+  transition: all var(--fast) var(--ease);
+  position: relative; overflow: hidden;
+}
+.check-item::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, var(--jade-ultra), transparent);
+  opacity: 0; transition: opacity 0.25s;
+}
+.check-item:hover { border-color: rgba(0,255,178,0.28); transform: translateY(-1px); }
+.check-item:hover::before { opacity: 1; }
+.check-item.selected { background: rgba(0,255,178,0.07); border-color: var(--jade); }
+.check-item.selected::before { opacity: 1; }
+.check-box {
+  width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--t2);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  transition: all var(--fast) var(--spring); font-size: 10px; font-weight: 800;
+}
+.check-item.selected .check-box { background: var(--jade); border-color: var(--jade); color: #050A14; }
+.check-label { font-size: 13px; color: var(--t1); font-weight: 400; }
+
+/* ═══════════════════════════════════════════
+   DISTRICT GRID
+═══════════════════════════════════════════ */
+.district-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 8px; margin-bottom: 20px;
+}
+.district-tile {
+  background: rgba(8,15,30,0.7);
+  border: 1px solid var(--b0);
+  border-radius: var(--r-sm); padding: 14px 16px;
+  cursor: pointer; transition: all var(--fast) var(--ease);
+  position: relative; overflow: hidden;
+}
+.district-tile:hover { border-color: rgba(0,255,178,0.38); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+.district-tile.selected { border-color: var(--jade); background: rgba(0,255,178,0.08); box-shadow: 0 0 20px rgba(0,255,178,0.08); }
+.district-tile.selected .tile-check { display: flex; }
+.tile-name { font-size: 13px; font-weight: 600; color: var(--t0); }
+.tile-sub { font-size: 10px; color: var(--t2); margin-top: 3px; font-family: 'JetBrains Mono', monospace; }
+.tile-check {
+  display: none; position: absolute; top: 9px; right: 9px;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--jade); color: #050A14;
+  font-size: 9px; font-weight: 900; align-items: center; justify-content: center;
+}
+
+/* ═══════════════════════════════════════════
+   JOB CARDS
+═══════════════════════════════════════════ */
+.jobs-stack { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
+.job-tile {
+  display: flex; align-items: center; gap: 16px;
+  background: rgba(8,15,30,0.7);
+  border: 1px solid var(--b0);
+  border-radius: var(--r-md); padding: 16px 20px;
+  cursor: pointer; transition: all var(--fast) var(--ease);
+  position: relative; overflow: hidden;
+}
+.job-tile::after {
+  content: ''; position: absolute; left: 0; top: 15%; bottom: 15%; width: 2px;
+  background: linear-gradient(180deg, transparent, var(--jade), transparent);
+  transform: scaleY(0); transform-origin: center; transition: transform 0.25s var(--ease);
+  border-radius: 0 2px 2px 0;
+}
+.job-tile:hover {
+  border-color: var(--b1); background: var(--bg-2);
+  transform: translateX(6px); box-shadow: -6px 0 24px rgba(0,255,178,0.06);
+}
+.job-tile:hover::after { transform: scaleY(1); }
+.job-ico {
+  width: 48px; height: 48px; border-radius: 14px;
+  background: rgba(0,255,178,0.08); border: 1px solid rgba(0,255,178,0.14);
+  display: flex; align-items: center; justify-content: center; font-size: 22px;
+  flex-shrink: 0; transition: all var(--fast) var(--ease);
+}
+.job-tile:hover .job-ico { background: rgba(0,255,178,0.14); box-shadow: 0 0 16px rgba(0,255,178,0.1); }
+.job-details { flex: 1; min-width: 0; }
+.job-name { font-size: 14px; font-weight: 600; color: var(--t0); margin-bottom: 4px; letter-spacing: -0.2px; }
+.job-desc { font-size: 11px; color: var(--t2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.job-tags { display: flex; gap: 5px; margin-top: 7px; flex-wrap: wrap; }
+.jtag {
+  font-size: 9px; padding: 2px 8px; border-radius: 100px; font-weight: 600;
+  letter-spacing: 0.3px; font-family: 'JetBrains Mono', monospace;
+}
+.jtag-loc { background: rgba(0,255,178,0.1); color: var(--jade); border: 1px solid rgba(0,255,178,0.2); }
+.jtag-type { background: rgba(107,139,170,0.1); color: var(--t2); border: 1px solid rgba(107,139,170,0.15); }
+.jtag-new { background: rgba(245,200,66,0.1); color: var(--gold); border: 1px solid rgba(245,200,66,0.2); }
+.job-salary {
+  font-size: 11px; font-weight: 700; color: var(--jade);
+  font-family: 'JetBrains Mono', monospace; text-align: right; flex-shrink: 0; padding-right: 8px;
+}
+.job-salary small { display: block; font-size: 8px; color: var(--t2); font-weight: 400; margin-top: 1px; }
+.job-arrow { color: var(--t2); font-size: 13px; flex-shrink: 0; transition: all var(--fast) var(--ease); }
+.job-tile:hover .job-arrow { color: var(--jade); transform: translateX(3px); }
+
+/* ═══════════════════════════════════════════
+   CONTACT LINKS
+═══════════════════════════════════════════ */
+.contact-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px; margin-bottom: 22px;
+}
+.contact-tile {
+  display: flex; align-items: center; gap: 14px;
+  background: rgba(8,15,30,0.7); border: 1px solid var(--b0);
+  border-radius: var(--r-md); padding: 18px 20px; color: var(--t0);
+  transition: all var(--fast) var(--ease); position: relative; overflow: hidden; cursor: pointer;
+}
+.contact-tile::before {
+  content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 0.25s;
+}
+.ct-tg::before { background: linear-gradient(135deg, rgba(41,182,246,0.08), transparent); }
+.ct-ig::before { background: linear-gradient(135deg, rgba(225,48,108,0.08), transparent); }
+.ct-ph::before { background: linear-gradient(135deg, rgba(0,255,178,0.08), transparent); }
+.ct-sm::before { background: linear-gradient(135deg, rgba(245,200,66,0.08), transparent); }
+.contact-tile:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0,0,0,0.35); border-color: var(--b1); }
+.contact-tile:hover::before { opacity: 1; }
+.ct-icon {
+  width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 19px;
+  transition: transform 0.2s var(--spring);
+}
+.contact-tile:hover .ct-icon { transform: scale(1.1); }
+.ct-icon.tg { background: rgba(41,182,246,0.1); border: 1px solid rgba(41,182,246,0.18); }
+.ct-icon.ig { background: rgba(225,48,108,0.1); border: 1px solid rgba(225,48,108,0.18); }
+.ct-icon.ph { background: rgba(0,255,178,0.1); border: 1px solid rgba(0,255,178,0.18); }
+.ct-icon.sm { background: rgba(245,200,66,0.1); border: 1px solid rgba(245,200,66,0.18); }
+.ct-lbl { font-size: 9px; color: var(--t2); margin-bottom: 3px; text-transform: uppercase; letter-spacing: 1px; font-family: 'JetBrains Mono', monospace; }
+.ct-val { font-size: 12px; font-weight: 600; color: var(--t0); }
+.ct-arr { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 11px; color: var(--t2); transition: all var(--fast) var(--ease); }
+.contact-tile:hover .ct-arr { color: var(--jade); right: 10px; }
+
+/* ═══════════════════════════════════════════
+   PROFESSION SHOWCASE GRID
+═══════════════════════════════════════════ */
+.prof-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(142px, 1fr));
+  gap: 12px; margin-bottom: 24px;
+}
+.prof-tile {
+  background: rgba(8,15,30,0.7); border: 1px solid var(--b0);
+  border-radius: var(--r-md); padding: 24px 16px 20px;
+  text-align: center; cursor: pointer;
+  transition: all var(--mid) var(--ease); position: relative; overflow: hidden;
+}
+.prof-tile::after {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--jade), transparent);
+  transform: scaleX(0); transition: transform 0.4s var(--ease);
+}
+.prof-tile:hover {
+  border-color: var(--b2); background: rgba(0,255,178,0.06);
+  transform: translateY(-6px);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.4), 0 0 0 1px var(--b1);
+}
+.prof-tile:hover::after { transform: scaleX(1); }
+.prof-emoji { font-size: 32px; margin-bottom: 12px; display: block; transition: transform 0.3s var(--spring); }
+.prof-tile:hover .prof-emoji { transform: scale(1.25) rotate(-8deg); }
+.prof-name { font-size: 12px; font-weight: 600; color: var(--t0); letter-spacing: -0.2px; }
+.prof-count { font-size: 9px; color: var(--jade); margin-top: 5px; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.5px; }
+
+/* ═══════════════════════════════════════════
+   REVIEWS
+═══════════════════════════════════════════ */
+.reviews-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
+.review-card {
+  background: rgba(8,15,30,0.6); border: 1px solid var(--b0);
+  border-radius: var(--r-md); padding: 18px 20px;
+  transition: border-color 0.2s; animation: reviewSlide 0.4s var(--ease) both;
+}
+.review-card:hover { border-color: var(--b1); }
+@keyframes reviewSlide {
+  from { opacity: 0; transform: scale(0.98) translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.review-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.review-avatar {
+  width: 40px; height: 40px; border-radius: 12px;
+  background: rgba(0,255,178,0.1); border: 1px solid var(--b1);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: 800; color: var(--jade); flex-shrink: 0;
+  font-family: 'Syne', sans-serif;
+}
+.review-name { font-size: 13px; font-weight: 600; color: var(--t0); }
+.review-time { font-size: 9px; color: var(--t2); margin-left: auto; font-family: 'JetBrains Mono', monospace; }
+.review-stars { font-size: 12px; letter-spacing: 1px; margin-top: 2px; }
+.review-body { font-size: 13px; color: var(--t1); line-height: 1.72; }
+
+/* ═══════════════════════════════════════════
+   STAR RATING
+═══════════════════════════════════════════ */
+.star-row { display: flex; gap: 5px; margin-bottom: 14px; }
+.star-btn {
+  background: none; font-size: 28px; line-height: 1;
+  color: rgba(107,139,170,0.3); transition: all 0.15s var(--spring); cursor: pointer;
+}
+.star-btn:hover, .star-btn.lit {
+  color: var(--gold); transform: scale(1.2);
+  filter: drop-shadow(0 0 6px rgba(245,200,66,0.6));
+}
+
+/* ═══════════════════════════════════════════
+   BUTTON SYSTEM
+═══════════════════════════════════════════ */
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: linear-gradient(135deg, var(--jade), var(--jade-dim));
+  color: #050A14; border-radius: var(--r-sm);
+  padding: 13px 26px; font-size: 13px; font-weight: 700;
+  font-family: 'DM Sans', sans-serif; letter-spacing: 0.1px;
+  transition: all var(--fast) var(--ease);
+  box-shadow: var(--sh-btn); position: relative; overflow: hidden;
+}
+.btn-primary::before {
+  content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+  transition: left 0.5s;
+}
+.btn-primary:hover::before { left: 100%; }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: var(--sh-btn-hover); }
+.btn-primary:active { transform: scale(0.97); }
+
+.btn-ghost {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,0.04);
+  color: var(--t1); border: 1px solid rgba(255,255,255,0.09);
+  border-radius: var(--r-sm); padding: 12px 22px;
+  font-size: 13px; font-weight: 500; font-family: 'DM Sans', sans-serif;
+  transition: all var(--fast) var(--ease);
+}
+.btn-ghost:hover { background: rgba(255,255,255,0.08); color: var(--t0); border-color: rgba(255,255,255,0.15); }
+
+.btn-danger {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--rose-dim); color: var(--rose);
+  border: 1px solid rgba(255,77,109,0.2); border-radius: var(--r-sm);
+  padding: 11px 18px; font-size: 12px; font-weight: 600;
+  transition: all var(--fast) var(--ease);
+}
+.btn-danger:hover { background: rgba(255,77,109,0.18); border-color: rgba(255,77,109,0.35); }
+
+/* ═══════════════════════════════════════════
+   PAGE FOOTER NAV
+═══════════════════════════════════════════ */
+.page-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-top: 30px; margin-top: 10px;
+  border-top: 1px solid var(--b0); gap: 12px;
+}
+.progress-dots { display: flex; gap: 5px; align-items: center; }
+.pdot {
+  height: 5px; border-radius: 3px;
+  background: rgba(107,139,170,0.2);
+  transition: all 0.35s var(--ease); width: 5px;
+}
+.pdot.active { width: 28px; background: var(--jade); box-shadow: 0 0 8px rgba(0,255,178,0.5); }
+
+/* ═══════════════════════════════════════════
+   STAT CARDS
+═══════════════════════════════════════════ */
+.stats-row {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px;
+}
+.stat-card {
+  background: var(--bg-1); border: 1px solid var(--b0);
+  border-radius: var(--r-md); padding: 18px;
+  text-align: center; transition: all var(--fast) var(--ease); position: relative; overflow: hidden;
+}
+.stat-card::after {
+  content: ''; position: absolute; bottom: 0; left: 25%; right: 25%; height: 1px;
+  background: var(--jade); opacity: 0.25;
+}
+.stat-card:hover { border-color: var(--b1); background: var(--bg-2); transform: translateY(-2px); }
+.stat-num { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; color: var(--jade); letter-spacing: -1.5px; }
+.stat-lbl { font-size: 10px; color: var(--t2); margin-top: 5px; font-family: 'JetBrains Mono', monospace; }
+
+/* ═══════════════════════════════════════════
+   DIVIDER
+═══════════════════════════════════════════ */
+.divider { height: 1px; background: var(--b0); margin: 22px 0; }
+
+/* ═══════════════════════════════════════════
+   SELECTED BANNER
+═══════════════════════════════════════════ */
+#sel-banner {
+  display: none; background: rgba(0,255,178,0.08); border: 1px solid var(--b1);
+  border-radius: var(--r-sm); padding: 12px 16px; margin-bottom: 16px;
+  font-size: 12px; color: var(--jade); align-items: center; gap: 8px;
+  animation: fadeSlideIn 0.3s var(--ease);
+}
+@keyframes fadeSlideIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: none; } }
+
+/* ═══════════════════════════════════════════
+   TOAST NOTIFICATION
+═══════════════════════════════════════════ */
+#toast {
+  position: fixed; bottom: 28px; right: 24px;
+  background: var(--bg-2); border: 1px solid var(--b1);
+  border-radius: var(--r-sm); padding: 14px 20px;
+  font-size: 12px; color: var(--t0); z-index: 9999;
+  display: flex; align-items: center; gap: 10px;
+  transform: translateY(80px) scale(0.92); opacity: 0;
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px var(--b0);
+  max-width: 340px; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+}
+#toast.visible { transform: none; opacity: 1; }
+#toast .toast-icon { font-size: 16px; flex-shrink: 0; }
+
+/* ═══════════════════════════════════════════
+   JOB MODAL
+═══════════════════════════════════════════ */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 800;
+  background: rgba(5,10,20,0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+  opacity: 0; pointer-events: none; transition: opacity 0.3s var(--ease);
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal-box {
+  background: var(--bg-2); border: 1px solid var(--b2);
+  border-radius: var(--r-xl); padding: 36px; max-width: 500px; width: 100%;
+  transform: scale(0.88) translateY(24px);
+  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative; overflow: hidden;
+  box-shadow: 0 40px 100px rgba(0,0,0,0.7), var(--sh-glow);
+}
+.modal-box::before {
+  content: ''; position: absolute; top: 0; left: 15%; right: 15%; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--jade), transparent);
+}
+.modal-overlay.open .modal-box { transform: none; }
+.modal-close {
+  position: absolute; top: 16px; right: 16px;
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 8px; width: 32px; height: 32px; color: var(--t2); font-size: 15px;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  transition: all var(--fast) var(--ease);
+}
+.modal-close:hover { background: rgba(255,255,255,0.1); color: var(--t0); }
+.modal-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(0,255,178,0.07); border: 1px solid rgba(0,255,178,0.18);
+  border-radius: 100px; padding: 4px 12px; font-size: 9px; color: var(--jade);
+  font-family: 'JetBrains Mono', monospace; margin-bottom: 14px; letter-spacing: 1px;
+}
+.modal-title { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: var(--t0); margin-bottom: 8px; letter-spacing: -1px; }
+.modal-sub { font-size: 13px; color: var(--t1); margin-bottom: 22px; line-height: 1.65; }
+.modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 22px; }
+.modal-detail {
+  background: rgba(0,255,178,0.05); border: 1px solid var(--b0);
+  border-radius: 12px; padding: 14px 16px;
+}
+.modal-detail .detail-label { font-size: 9px; color: var(--t2); text-transform: uppercase; letter-spacing: 1.5px; font-family: 'JetBrains Mono', monospace; margin-bottom: 5px; }
+.modal-detail .detail-value { font-size: 13px; font-weight: 600; color: var(--t0); }
+.modal-detail .detail-value.green { color: var(--jade); }
+
+/* ═══════════════════════════════════════════
+   MAP SECTION
+═══════════════════════════════════════════ */
+.map-section { position: relative; border-radius: var(--r-xl); overflow: hidden; margin-bottom: 16px; border: 1px solid var(--b1); box-shadow: var(--sh-card), var(--sh-glow); }
+#map { height: 520px; background: #080F1E; }
+.map-title-overlay {
+  position: absolute; top: 16px; left: 16px; z-index: 400;
+  background: rgba(5,10,20,0.88); backdrop-filter: blur(16px);
+  border: 1px solid var(--b1); border-radius: 12px; padding: 10px 16px;
+}
+.map-title-overlay h3 { font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700; color: var(--t0); letter-spacing: -0.4px; margin-bottom: 2px; }
+.map-title-overlay p { font-size: 9px; color: var(--t2); font-family: 'JetBrains Mono', monospace; }
+.map-controls-overlay {
+  position: absolute; top: 16px; right: 16px; z-index: 400;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.map-btn {
+  background: rgba(5,10,20,0.88); backdrop-filter: blur(16px);
+  border: 1px solid var(--b1); border-radius: 8px;
+  padding: 8px 14px; font-size: 10px; color: var(--t1); cursor: pointer;
+  transition: all var(--fast) var(--ease);
+  display: flex; align-items: center; gap: 6px;
+  font-family: 'DM Sans', sans-serif;
+}
+.map-btn:hover { border-color: var(--jade); color: var(--jade); }
+.map-btn.active { background: rgba(0,255,178,0.1); border-color: var(--jade); color: var(--jade); }
+.map-legend-overlay {
+  position: absolute; bottom: 16px; left: 16px; z-index: 400;
+  background: rgba(5,10,20,0.88); backdrop-filter: blur(16px);
+  border: 1px solid var(--b0); border-radius: 10px; padding: 10px 14px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.legend-row { display: flex; align-items: center; gap: 7px; font-size: 10px; color: var(--t1); }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+/* Leaflet overrides */
+.leaflet-container { background: #080F1E !important; }
+.leaflet-control-zoom { border: 1px solid var(--b1) !important; border-radius: 10px !important; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.5) !important; }
+.leaflet-control-zoom a { background: rgba(5,10,20,0.9) !important; color: var(--jade) !important; border-color: var(--b0) !important; font-size: 16px !important; width: 34px !important; height: 34px !important; line-height: 34px !important; }
+.leaflet-control-zoom a:hover { background: rgba(0,255,178,0.15) !important; }
+.leaflet-popup-content-wrapper { background: var(--bg-2) !important; border: 1px solid var(--b1) !important; border-radius: 14px !important; box-shadow: 0 16px 50px rgba(0,0,0,0.6) !important; color: var(--t0) !important; }
+.leaflet-popup-tip { background: var(--bg-2) !important; }
+.leaflet-popup-content { margin: 14px 16px !important; font-family: 'DM Sans', sans-serif !important; }
+.leaflet-popup-close-button { color: var(--t2) !important; font-size: 16px !important; top: 8px !important; right: 8px !important; }
+.leaflet-popup-close-button:hover { color: var(--t0) !important; }
+
+/* ═══════════════════════════════════════════
+   SEARCH BAR
+═══════════════════════════════════════════ */
+.search-wrap { position: relative; margin-bottom: 18px; }
+.search-field {
+  width: 100%; background: rgba(8,15,30,0.9);
+  border: 1px solid var(--b1); border-radius: var(--r-sm);
+  padding: 13px 18px 13px 48px; font-size: 14px; color: var(--t0);
+  transition: all var(--fast) var(--ease);
+}
+.search-field::placeholder { color: rgba(107,139,170,0.5); }
+.search-field:focus { border-color: var(--jade); box-shadow: 0 0 0 3px rgba(0,255,178,0.08), 0 0 24px rgba(0,255,178,0.06); }
+.search-icon { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); font-size: 17px; color: var(--t2); pointer-events: none; }
+.search-clear {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  background: rgba(255,255,255,0.07); border: none; border-radius: 6px;
+  padding: 3px 9px; font-size: 10px; color: var(--t2); cursor: pointer;
+  transition: all var(--fast) var(--ease); display: none;
+}
+.search-clear:hover { background: rgba(255,255,255,0.13); color: var(--t0); }
+.search-results {
+  position: absolute; top: 100%; left: 0; right: 0; z-index: 9999; margin-top: 4px;
+  background: var(--bg-2); border: 1px solid var(--b1); border-radius: 12px;
+  overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.6); display: none; max-height: 280px; overflow-y: auto;
+}
+.sr-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px; cursor: pointer; transition: background 0.15s;
+  border-bottom: 1px solid var(--b0);
+}
+.sr-row:last-child { border-bottom: none; }
+.sr-row:hover { background: rgba(0,255,178,0.06); }
+.sr-ico { font-size: 18px; width: 30px; text-align: center; flex-shrink: 0; }
+.sr-name { font-size: 13px; font-weight: 600; color: var(--t0); }
+.sr-sub { font-size: 10px; color: var(--t2); font-family: 'JetBrains Mono', monospace; margin-top: 1px; }
+.sr-empty { padding: 20px; text-align: center; color: var(--t2); font-size: 13px; }
+
+/* ═══════════════════════════════════════════
+   INFO SECTION (QQ Republic)
+═══════════════════════════════════════════ */
+.info-banner {
+  background: var(--bg-1); border: 1px solid var(--b1);
+  border-radius: var(--r-xl); padding: 24px 28px; margin-bottom: 16px;
+  position: relative; overflow: hidden;
+}
+.info-banner::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--jade), var(--jade-dim), transparent);
+}
+.info-banner h2 { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 800; color: var(--t0); margin-bottom: 8px; letter-spacing: -0.5px; }
+.info-banner p { font-size: 13px; color: var(--t1); line-height: 1.72; }
+.info-stats-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-top: 18px;
+}
+.info-stat {
+  background: rgba(0,255,178,0.05); border: 1px solid var(--b0);
+  border-radius: 12px; padding: 14px;
+}
+.info-stat-val { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 800; color: var(--jade); letter-spacing: -0.5px; }
+.info-stat-lbl { font-size: 9px; color: var(--t2); margin-top: 3px; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.5px; }
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════ */
+@media (max-width: 680px) {
+  .nav { padding: 0 14px; height: 56px; }
+  .nav-tabs li button .tab-label { display: none; }
+  .nav-tabs li button { padding: 6px 8px; }
+  .nav-logo .logo-text { display: none; }
+  .page { padding: 72px 14px 55px; }
+  .card { padding: 18px 16px; }
+  .form-row { grid-template-columns: 1fr; gap: 0; }
+  .form-row-3 { grid-template-columns: 1fr 1fr; }
+  .stats-row { grid-template-columns: 1fr 1fr; }
+  .page-footer { flex-wrap: wrap; }
+  .page-footer .btn-ghost { order: -1; }
+  .modal-box { padding: 24px; }
+  .modal-grid { grid-template-columns: 1fr; }
+  #map { height: 380px; }
+  .info-stats-grid { grid-template-columns: 1fr 1fr; }
+  .heading-xl { font-size: 26px; }
+}
+@media (max-width: 400px) {
+  .heading-xl { font-size: 22px; letter-spacing: -1.5px; }
+  .form-row-3 { grid-template-columns: 1fr; }
+  .check-grid { grid-template-columns: 1fr 1fr; }
+  .prof-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+}
+
+/* ═══════════════════════════════════════════
+   MISC UTILS
+═══════════════════════════════════════════ */
+@keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+.text-jade { color: var(--jade); }
+.text-muted { color: var(--t2); }
+.mono { font-family: 'JetBrains Mono', monospace; }
+</style>
+</head>
+<body>
+
+<!-- Atmospheric layers -->
+<div class="bg-atmosphere">
+  <div class="bg-orb bg-orb-1"></div>
+  <div class="bg-orb bg-orb-2"></div>
+  <div class="bg-orb bg-orb-3"></div>
+</div>
+<div class="bg-grid"></div>
+<div class="bg-noise"></div>
+
+<!-- Progress indicator -->
+<div id="progress-bar"></div>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     NAVIGATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<nav class="nav">
+  <div class="nav-logo" onclick="goTo(0)">
+    <div class="logo-icon">IB</div>
+    <div class="logo-text">Ish <span>Bor</span></div>
+  </div>
+
+  <ul class="nav-tabs" id="navTabs">
+    <li><button onclick="goTo(0)" class="active"><span class="step-num">1</span><span class="tab-label">Profil</span></button></li>
+    <li><button onclick="goTo(1)"><span class="step-num">2</span><span class="tab-label">Rayon</span></button></li>
+    <li><button onclick="goTo(2)"><span class="step-num">3</span><span class="tab-label">Xarita</span></button></li>
+    <li><button onclick="goTo(3)"><span class="step-num">4</span><span class="tab-label">Ishlar</span></button></li>
+    <li><button onclick="goTo(4)"><span class="step-num">5</span><span class="tab-label">Kasblar</span></button></li>
+    <li><button onclick="goTo(5)"><span class="step-num">6</span><span class="tab-label">Fikrlar</span></button></li>
+  </ul>
+
+  <div class="nav-meta">Bet <strong id="pageNum">1</strong>/6</div>
+</nav>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     PAGE 1 — PROFIL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<section class="page active" id="pg-0">
+<div class="page-inner">
+  <div class="live-pill"><span class="live-dot"></span>Qoraqalpog'iston #1 ish platformasi · 2M+ aholi</div>
+  <div class="eyebrow">01 · Profil</div>
+  <h1 class="heading-xl">O'zingiz haqida<br><em><span class="line2">to'liq ma'lumot</span></em></h1>
+  <p class="lead">Ish topishni tezlashtirish uchun quyidagi ma'lumotlarni to'ldiring. Barcha ma'lumotlar maxfiy saqlanadi va faqat ish beruvchilar bilan ulashiladi.</p>
+
+  <!-- Shaxsiy ma'lumotlar -->
+  <div class="card">
+    <div class="card-header">👤 Shaxsiy ma'lumotlar</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Ism va familiya <span class="req-star">*</span></label>
+        <div class="input-wrap">
+          <input class="input" id="f-name" type="text" placeholder="Alisher Nazarov" autocomplete="name">
+          <span class="input-icon">✏️</span>
+        </div>
+        <div class="error-text" id="err-name">Ism kiritish shart</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Yosh <span class="req-star">*</span></label>
+        <div class="input-wrap">
+          <input class="input" id="f-age" type="number" placeholder="25" min="14" max="70">
+          <span class="input-icon">🎂</span>
+        </div>
+        <div class="error-text" id="err-age">14–70 orasida bo'lishi kerak</div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Telefon <span class="req-star">*</span></label>
+        <div class="input-wrap">
+          <input class="input" id="f-phone" type="tel" placeholder="+998 90 000 00 00" autocomplete="tel">
+          <span class="input-icon">📞</span>
+        </div>
+        <div class="error-text" id="err-phone">To'g'ri telefon kiriting</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Malaka <span class="req-star">*</span></label>
+        <select class="input" id="f-level">
+          <option value="">— Tanlang —</option>
+          <option>Boshlang'ich (0–1 yil)</option>
+          <option>O'rta (1–3 yil)</option>
+          <option>Tajribali (3–5 yil)</option>
+          <option>Mutaxassis (5+ yil)</option>
+        </select>
+        <div class="error-text" id="err-level">Malaka darajasini tanlang</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">O'zingiz haqida qisqacha</label>
+      <textarea class="input" id="f-about" placeholder="Tajribangiz, kuchli tomonlaringiz, maqsadlaringiz..."></textarea>
+    </div>
+  </div>
+
+  <!-- Kasb tanlash -->
+  <div class="card">
+    <div class="card-header">💼 Kasbingizni tanlang <span style="color:var(--rose);margin-left:4px;font-size:9px">* (kamida 1 ta)</span></div>
+    <div class="check-grid" id="profChecks">
+      <div class="check-item" onclick="toggleCheck(this)" data-v="Mobilograf"><span class="check-box">✓</span><span class="check-label">📸 Mobilograf</span></div>
+      <div class="check-item" onclick="toggleCheck(this)" data-v="Oddiy ishchi"><span class="check-box">✓</span><span class="check-label">👷 Oddiy ishchi</span></div>
+      <div class="check-item" onclick="toggleCheck(this)" data-v="Quruvchi"><span class="check-box">✓</span><span class="check-label">🔨 Quruvchi</span></div>
+      <div class="check-item" onclick="toggleCheck(this)" data-v="Tozalovchi"><span class="check-box">✓</span><span class="check-label">🧹 Tozalovchi</span></div>
+      <div class="check-item" onclick="toggleCheck(this)" data-v="Ustoz"><span class="check-box">✓</span><span class="check-label">📚 Ustoz</span></div>
+      <div class="check-item" onclick="toggleCheck(this)" data-v="Tarbiyachi"><span class="check-box">✓</span><span class="check-label">🧒 Tarbiyachi</span></div>
+      <div class="check-item" onclick="toggleCheck(this)" data-v="1 kunlik ish"><span class="check-box">✓</span><span class="check-label">⚡ 1 kunlik ish</span></div>
+      <div class="check-item" onclick="toggleCheck(this)" data-v="Officiant"><span class="check-box">✓</span><span class="check-label">🍽️ Officiant</span></div>
+      <div class="check-item" onclick="toggleCheck(this)" data-v="Oshpaz"><span class="check-box">✓</span><span class="check-label">🍳 Oshpaz</span></div>
+      <div class="check-item" onclick="toggleCheck(this)" data-v="Tarjimon"><span class="check-box">✓</span><span class="check-label">🌐 Tarjimon</span></div>
+      <div class="check-item" onclick="toggleCheck(this)" data-v="Operator"><span class="check-box">✓</span><span class="check-label">🎬 Operator</span></div>
+      <div class="check-item" onclick="toggleCheck(this)" data-v="Sartarosh"><span class="check-box">✓</span><span class="check-label">✂️ Sartarosh</span></div>
+      <div class="check-item" onclick="toggleCheck(this)" data-v="Haydovchi"><span class="check-box">✓</span><span class="check-label">🚗 Haydovchi</span></div>
+      <div class="check-item" onclick="toggleCheck(this)" data-v="Tikuvchi"><span class="check-box">✓</span><span class="check-label">🧵 Tikuvchi</span></div>
+    </div>
+    <div class="error-text" id="err-prof" style="margin-top:10px">Kamida 1 ta kasb tanlang</div>
+  </div>
+
+  <div class="page-footer">
+    <div></div>
+    <div class="progress-dots" id="dots-0"></div>
+    <button class="btn-primary" onclick="validatePage1()">Keyingisi →</button>
+  </div>
+</div>
+</section>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     PAGE 2 — JOYLASHUV
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<section class="page" id="pg-1">
+<div class="page-inner">
+  <div class="eyebrow">02 · Joylashuv</div>
+  <h1 class="heading-xl">Qayerda <em>yashaysiz?</em></h1>
+  <p class="lead">Qoraqalpog'iston Respublikasining qaysi hududida ishlashni xohlaysiz? Nukus shahri va rayonlardan birini yoki bir nechtasini tanlang.</p>
+
+  <div id="sel-banner">✅ <span id="sel-text">Hech narsa tanlanmagan</span></div>
+
+  <div class="card">
+    <div class="card-header">🗺️ Hudud tanlang <span style="color:var(--rose);margin-left:4px;font-size:9px">* (kamida 1 ta)</span></div>
+    <div class="district-grid" id="districtGrid">
+      <div class="district-tile" onclick="toggleDist(this)" data-v="Nukus shahri">
+        <div class="tile-check">✓</div><div class="tile-name">Nukus 🏙️</div><div class="tile-sub">Poytaxt shahar</div>
+      </div>
+      <div class="district-tile" onclick="toggleDist(this)" data-v="Beruniy">
+        <div class="tile-check">✓</div><div class="tile-name">Beruniy</div><div class="tile-sub">Sharqiy qism</div>
+      </div>
+      <div class="district-tile" onclick="toggleDist(this)" data-v="Bozataw">
+        <div class="tile-check">✓</div><div class="tile-name">Bozataw</div><div class="tile-sub">Jan.-gʼarbiy</div>
+      </div>
+      <div class="district-tile" onclick="toggleDist(this)" data-v="Ellikqala">
+        <div class="tile-check">✓</div><div class="tile-name">Ellikqala</div><div class="tile-sub">Markaziy</div>
+      </div>
+      <div class="district-tile" onclick="toggleDist(this)" data-v="Kegeyli">
+        <div class="tile-check">✓</div><div class="tile-name">Kegeyli</div><div class="tile-sub">Markaziy</div>
+      </div>
+      <div class="district-tile" onclick="toggleDist(this)" data-v="Moynaq">
+        <div class="tile-check">✓</div><div class="tile-name">Moynaq</div><div class="tile-sub">Arol bo'yi</div>
+      </div>
+      <div class="district-tile" onclick="toggleDist(this)" data-v="Nukus tumani">
+        <div class="tile-check">✓</div><div class="tile-name">Nukus tum.</div><div class="tile-sub">Poytaxt atrofi</div>
+      </div>
+      <div class="district-tile" onclick="toggleDist(this)" data-v="Qanliko'l">
+        <div class="tile-check">✓</div><div class="tile-name">Qanlıkól</div><div class="tile-sub">Markaziy</div>
+      </div>
+      <div class="district-tile" onclick="toggleDist(this)" data-v="Qarao'zek">
+        <div class="tile-check">✓</div><div class="tile-name">Qaraózek</div><div class="tile-sub">Shim.-sharqiy</div>
+      </div>
+      <div class="district-tile" onclick="toggleDist(this)" data-v="Qo'ng'irot">
+        <div class="tile-check">✓</div><div class="tile-name">Qońırat</div><div class="tile-sub">Shimoliy</div>
+      </div>
+      <div class="district-tile" onclick="toggleDist(this)" data-v="Chimboy">
+        <div class="tile-check">✓</div><div class="tile-name">Chimboy</div><div class="tile-sub">Shim.-markaziy</div>
+      </div>
+      <div class="district-tile" onclick="toggleDist(this)" data-v="Shomanay">
+        <div class="tile-check">✓</div><div class="tile-name">Shomanay</div><div class="tile-sub">G'arbiy</div>
+      </div>
+      <div class="district-tile" onclick="toggleDist(this)" data-v="Taxiatosh">
+        <div class="tile-check">✓</div><div class="tile-name">Taqıyatas</div><div class="tile-sub">Sanoat markazi</div>
+      </div>
+      <div class="district-tile" onclick="toggleDist(this)" data-v="Taxtako'pir">
+        <div class="tile-check">✓</div><div class="tile-name">Taxtakópir</div><div class="tile-sub">Shimoliy</div>
+      </div>
+      <div class="district-tile" onclick="toggleDist(this)" data-v="To'rtko'l">
+        <div class="tile-check">✓</div><div class="tile-name">Tórtkúl</div><div class="tile-sub">Amudaryo</div>
+      </div>
+      <div class="district-tile" onclick="toggleDist(this)" data-v="Xo'jayli">
+        <div class="tile-check">✓</div><div class="tile-name">Xojeli</div><div class="tile-sub">Poytaxt yaqini</div>
+      </div>
+      <div class="district-tile" onclick="toggleDist(this)" data-v="Amudaryo">
+        <div class="tile-check">✓</div><div class="tile-name">Ámiwdárya</div><div class="tile-sub">Janubiy</div>
+      </div>
+    </div>
+    <div class="error-text" id="err-dist">Kamida 1 ta hudud tanlang</div>
+    <div class="divider"></div>
+    <div class="form-group">
+      <label class="form-label">Qo'shimcha manzil (ixtiyoriy)</label>
+      <div class="input-wrap">
+        <input class="input" id="f-addr" type="text" placeholder="Ko'cha, mahalla, uy raqami...">
+        <span class="input-icon">📍</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <button class="btn-ghost" onclick="goTo(0)">← Orqaga</button>
+    <div class="progress-dots" id="dots-1"></div>
+    <button class="btn-primary" onclick="validatePage2()">Keyingisi →</button>
+  </div>
+</div>
+</section>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     PAGE 3 — XARITA (REAL MAP)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<section class="page" id="pg-2">
+<div class="page-inner">
+  <div class="eyebrow">03 · Xarita</div>
+  <h1 class="heading-xl">O'zbekiston &amp;<br><em>Qoraqalpog'iston</em></h1>
+  <p class="lead">Haqiqiy interaktiv xaritada barcha shaharlar, rayon markazlari va ish joylari. Istalgan joyni qidiring.</p>
+
+  <!-- Republic info -->
+  <div class="info-banner">
+    <h2>🏛️ Qoraqalpog'iston Respublikasi — O'zbekiston tarkibida</h2>
+    <p>O'zbekistondagi suveren respublika. Maydoni 166,600 km² — davlatning 37% qismini tashkil etadi. Poytaxt — <strong style="color:var(--jade)">Nukus shahri</strong>. Aholi 2.01 million kishi (2024). Amudaryo deltasi va Orol dengizi havzasida joylashgan. 16 rayon, 12 shahar va 14 shaharcha mavjud. Davlat tillari — qoraqalpoq va o'zbek tili.</p>
+    <div class="info-stats-grid">
+      <div class="info-stat"><div class="info-stat-val">2.01M</div><div class="info-stat-lbl">Aholi 2024</div></div>
+      <div class="info-stat"><div class="info-stat-val">166,600</div><div class="info-stat-lbl">Maydon km²</div></div>
+      <div class="info-stat"><div class="info-stat-val">17</div><div class="info-stat-lbl">Tuman + shahar</div></div>
+      <div class="info-stat"><div class="info-stat-val">Nukus</div><div class="info-stat-lbl">Poytaxt</div></div>
+      <div class="info-stat"><div class="info-stat-val">9.4/km²</div><div class="info-stat-lbl">Aholi zichligi</div></div>
+      <div class="info-stat"><div class="info-stat-val">1936</div><div class="info-stat-lbl">Tashkil yili</div></div>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="card" style="padding:18px 24px;margin-bottom:12px">
+    <div class="card-header" style="margin-bottom:14px">🔍 Joylashuvni qidirish</div>
+    <div class="search-wrap" style="margin-bottom:0">
+      <span class="search-icon">🔍</span>
+      <input type="text" class="search-field" id="mapSearch" placeholder="Shahar, rayon, joy nomi qidiring..." autocomplete="off">
+      <button class="search-clear" id="searchClear" onclick="clearMapSearch()">✕</button>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </div>
+
+  <!-- Map -->
+  <div class="map-section">
+    <div class="map-title-overlay">
+      <h3>🗺️ O'zbekiston — Qoraqalpog'iston</h3>
+      <p>Real interaktiv xarita · Leaflet + OpenStreetMap</p>
+    </div>
+    <div class="map-controls-overlay">
+      <button class="map-btn active" id="btn-all" onclick="mapFilterAll()">🌍 Hammasi</button>
+      <button class="map-btn" id="btn-jobs" onclick="mapFilterJobs()">💼 Ish joylari</button>
+      <button class="map-btn" id="btn-cities" onclick="mapFilterCities()">🏙️ Shaharlar</button>
+      <button class="map-btn" id="btn-qqr" onclick="mapFilterQQR()">📍 Rayonlar</button>
+    </div>
+    <div class="map-legend-overlay">
+      <div class="legend-row"><div class="legend-dot" style="background:#00FFB2"></div>Rayon markazi</div>
+      <div class="legend-row"><div class="legend-dot" style="background:#F5C842"></div>Ish o'rinlari</div>
+      <div class="legend-row"><div class="legend-dot" style="background:#60A8FF"></div>O'zbek shaharlari</div>
+      <div class="legend-row"><div class="legend-dot" style="background:#FF6B6B"></div>Poytaxt (Nukus)</div>
+    </div>
+    <div id="map"></div>
+  </div>
+
+  <div class="page-footer">
+    <button class="btn-ghost" onclick="goTo(1)">← Orqaga</button>
+    <div class="progress-dots" id="dots-2"></div>
+    <button class="btn-primary" onclick="goTo(3)">Keyingisi →</button>
+  </div>
+</div>
+</section>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     PAGE 4 — ISH O'RINLARI
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<section class="page" id="pg-3">
+<div class="page-inner">
+  <div class="eyebrow">04 · Ish o'rinlari</div>
+  <h1 class="heading-xl">Faol <em>vakansiyalar</em><br>va aloqa</h1>
+  <p class="lead">Hozir mavjud bo'lgan ish o'rinlari. Qiziqtirgan ish uchun to'g'ridan-to'g'ri Telegram orqali murojaat yuboring.</p>
+
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-num">24</div><div class="stat-lbl">Faol vakansiya</div></div>
+    <div class="stat-card"><div class="stat-num">17</div><div class="stat-lbl">Shahar / Rayon</div></div>
+    <div class="stat-card"><div class="stat-num">14</div><div class="stat-lbl">Kasb turi</div></div>
+  </div>
+
+  <!-- Contacts -->
+  <div class="card">
+    <div class="card-header">📡 Aloqa kanallar</div>
+    <div class="contact-grid">
+      <a class="contact-tile ct-tg" href="https://t.me/+998904237447" target="_blank" rel="noopener noreferrer">
+        <div class="ct-icon tg">✈️</div>
+        <div style="flex:1"><div class="ct-lbl">Telegram</div><div class="ct-val">+998 90 423 74 47</div></div>
+        <span class="ct-arr">→</span>
+      </a>
+      <a class="contact-tile ct-ig" href="https://www.instagram.com/bekimbetov___/" target="_blank" rel="noopener noreferrer">
+        <div class="ct-icon ig">📸</div>
+        <div style="flex:1"><div class="ct-lbl">Instagram</div><div class="ct-val">@bekimbetov___</div></div>
+        <span class="ct-arr">→</span>
+      </a>
+      <a class="contact-tile ct-ph" href="tel:+998904237447">
+        <div class="ct-icon ph">📞</div>
+        <div style="flex:1"><div class="ct-lbl">Telefon / Qo'ng'iroq</div><div class="ct-val">+998 90 423 74 47</div></div>
+        <span class="ct-arr">→</span>
+      </a>
+      <a class="contact-tile ct-sm" href="sms:+998904237447?body=Salom!%20Ish%20Bor%20saytidan%20murojaat%20qilyapman.">
+        <div class="ct-icon sm">💬</div>
+        <div style="flex:1"><div class="ct-lbl">SMS Xabar</div><div class="ct-val">+998 90 423 74 47</div></div>
+        <span class="ct-arr">→</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Jobs list -->
+  <div class="card">
+    <div class="card-header">📋 Ish o'rinlari ro'yxati</div>
+    <div class="jobs-stack">
+      <div class="job-tile" onclick="openJobModal('Mobilograf / Videograf','To\'y, tadbirlar, ijtimoiy media uchun yuqori sifatli video va foto olish. Portfolio talab qilinadi.','Nukus, Beruniy','To\'liq stavka','$300–500/oy')">
+        <div class="job-ico">📸</div>
+        <div class="job-details">
+          <div class="job-name">Mobilograf / Videograf</div>
+          <div class="job-desc">To'y, tadbirlar, ijtimoiy media suratga olish</div>
+          <div class="job-tags"><span class="jtag jtag-loc">Nukus, Beruniy</span><span class="jtag jtag-type">To'liq stavka</span><span class="jtag jtag-new">🔥 Yangi</span></div>
+        </div>
+        <div class="job-salary">$300–500<small>/oy</small></div>
+        <div class="job-arrow">→</div>
+      </div>
+      <div class="job-tile" onclick="openJobModal('Quruvchi / Ta\'mirchi','Uy-joy va savdo binolarini ta\'mirlash va qurilish ishlari. Tajribali ustalar va yordamchilar kerak.','Barcha rayonlar','To\'liq stavka','$400–700/oy')">
+        <div class="job-ico">🔨</div>
+        <div class="job-details">
+          <div class="job-name">Quruvchi / Ta'mirchi</div>
+          <div class="job-desc">Uy-joy va binolarni ta'mirlash, qurilish ishlari</div>
+          <div class="job-tags"><span class="jtag jtag-loc">Barcha rayonlar</span><span class="jtag jtag-type">To'liq stavka</span></div>
+        </div>
+        <div class="job-salary">$400–700<small>/oy</small></div>
+        <div class="job-arrow">→</div>
+      </div>
+      <div class="job-tile" onclick="openJobModal('Haydovchi','Taksi, yuk tashish va shaxsiy haydovchi xizmatlari. O\'z mashinangiz bo\'lsa afzal.','Nukus shahri','Erkin jadval','$350–600/oy')">
+        <div class="job-ico">🚗</div>
+        <div class="job-details">
+          <div class="job-name">Haydovchi</div>
+          <div class="job-desc">Taksi, yuk tashish, shaxsiy haydovchi</div>
+          <div class="job-tags"><span class="jtag jtag-loc">Nukus shahri</span><span class="jtag jtag-type">Erkin jadval</span><span class="jtag jtag-new">🔥 Yangi</span></div>
+        </div>
+        <div class="job-salary">$350–600<small>/oy</small></div>
+        <div class="job-arrow">→</div>
+      </div>
+      <div class="job-tile" onclick="openJobModal('Oshpaz / Officiant','Restoran, kafe va to\'y-hashamlarda oshpaz va xizmatchi. Tajriba talab qilinmaydi, o\'rgatamiz.','Chimboy, Nukus','To\'liq / yarim stavka','$250–450/oy')">
+        <div class="job-ico">🍳</div>
+        <div class="job-details">
+          <div class="job-name">Oshpaz / Officiant</div>
+          <div class="job-desc">Restoran, kafe va to'y xizmatchi</div>
+          <div class="job-tags"><span class="jtag jtag-loc">Chimboy, Nukus</span><span class="jtag jtag-type">Yarim stavka</span></div>
+        </div>
+        <div class="job-salary">$250–450<small>/oy</small></div>
+        <div class="job-arrow">→</div>
+      </div>
+      <div class="job-tile" onclick="openJobModal('Ustoz / Repetitor','Matematika, ingliz tili, fizika va boshqa fanlar bo\'yicha dars berish. Online yoki offline rejimda.','Online va offline','Erkin jadval','$200–400/oy')">
+        <div class="job-ico">📚</div>
+        <div class="job-details">
+          <div class="job-name">Ustoz / Repetitor</div>
+          <div class="job-desc">Matematika, ingliz tili, fizika va boshqa fanlar</div>
+          <div class="job-tags"><span class="jtag jtag-loc">Online va offline</span><span class="jtag jtag-type">Erkin jadval</span></div>
+        </div>
+        <div class="job-salary">$200–400<small>/oy</small></div>
+        <div class="job-arrow">→</div>
+      </div>
+      <div class="job-tile" onclick="openJobModal('Tozalovchi','Ofis, uy va savdo markazlarini tozalash. Barcha tozalash vositalar bilan ta\'minlanadi.','Nukus, Xo\'jayli','To\'liq stavka','$200–300/oy')">
+        <div class="job-ico">🧹</div>
+        <div class="job-details">
+          <div class="job-name">Tozalovchi</div>
+          <div class="job-desc">Ofis, uy va savdo markazlarini tozalash</div>
+          <div class="job-tags"><span class="jtag jtag-loc">Nukus, Xo'jayli</span><span class="jtag jtag-type">To'liq stavka</span></div>
+        </div>
+        <div class="job-salary">$200–300<small>/oy</small></div>
+        <div class="job-arrow">→</div>
+      </div>
+      <div class="job-tile" onclick="openJobModal('1 Kunlik Ish','Bir kunlik yordamchi ishlar, ko\'chirish, yuklash va mayda ishlar. Har kuni yangi imkoniyat!','Barcha rayonlar','1 kunlik','$20–50/kun')">
+        <div class="job-ico">⚡</div>
+        <div class="job-details">
+          <div class="job-name">1 Kunlik Ish</div>
+          <div class="job-desc">Ko'chirish, yuklash va mayda yordamchi ishlar</div>
+          <div class="job-tags"><span class="jtag jtag-loc">Barcha rayonlar</span><span class="jtag jtag-new">⚡ Tez</span></div>
+        </div>
+        <div class="job-salary">$20–50<small>/kun</small></div>
+        <div class="job-arrow">→</div>
+      </div>
+      <div class="job-tile" onclick="openJobModal('Tikuvchi','Kiyim tikish, ta\'mirlash va zamonaviy dizayn. Uy sharoitida ham ishlash mumkin.','Nukus, To\'rtko\'l','Erkin jadval','$250–500/oy')">
+        <div class="job-ico">🧵</div>
+        <div class="job-details">
+          <div class="job-name">Tikuvchi</div>
+          <div class="job-desc">Kiyim tikish, ta'mirlash va dizayn</div>
+          <div class="job-tags"><span class="jtag jtag-loc">Nukus, To'rtko'l</span><span class="jtag jtag-type">Erkin jadval</span></div>
+        </div>
+        <div class="job-salary">$250–500<small>/oy</small></div>
+        <div class="job-arrow">→</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Murojaat form -->
+  <div class="card">
+    <div class="card-header">✉️ Murojaat yuborish</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Ismingiz <span class="req-star">*</span></label>
+        <input class="input" id="c-name" type="text" placeholder="Ismingiz">
+        <div class="error-text" id="err-cname">Ism kiritish shart</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Telefon <span class="req-star">*</span></label>
+        <input class="input" id="c-phone" type="tel" placeholder="+998 XX XXX XX XX">
+        <div class="error-text" id="err-cphone">Telefon kiriting</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Qaysi ish?</label>
+      <select class="input" id="c-job">
+        <option value="">— Ish tanlang —</option>
+        <option>Mobilograf / Videograf</option><option>Quruvchi / Ta'mirchi</option>
+        <option>Haydovchi</option><option>Oshpaz / Officiant</option>
+        <option>Ustoz / Repetitor</option><option>Tozalovchi</option>
+        <option>1 Kunlik Ish</option><option>Tikuvchi</option><option>Boshqa</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Xabar</label>
+      <textarea class="input" id="c-msg" placeholder="O'zingiz haqida qisqacha va qaysi rayon..."></textarea>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn-primary" onclick="sendContact()">✉️ Murojaat yuborish</button>
+      <a href="https://t.me/+998904237447" target="_blank" rel="noopener noreferrer"><button class="btn-ghost">✈️ Telegram</button></a>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <button class="btn-ghost" onclick="goTo(2)">← Orqaga</button>
+    <div class="progress-dots" id="dots-3"></div>
+    <button class="btn-primary" onclick="goTo(4)">Keyingisi →</button>
+  </div>
+</div>
+</section>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     PAGE 5 — KASBLAR
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<section class="page" id="pg-4">
+<div class="page-inner">
+  <div class="eyebrow">05 · Kasblar</div>
+  <h1 class="heading-xl">Barcha <em>kasblar</em><br>ro'yxati</h1>
+  <p class="lead">Platformamizda mavjud bo'lgan barcha yo'nalishlar. Kasb nomiga bosing — Telegram orqali bevosita bog'lanamiz.</p>
+
+  <div class="prof-grid">
+    <div class="prof-tile" onclick="profClick(this,'Mobilograf')"><span class="prof-emoji">📸</span><div class="prof-name">Mobilograf</div><div class="prof-count">8 vakansiya</div></div>
+    <div class="prof-tile" onclick="profClick(this,'Oddiy ishchi')"><span class="prof-emoji">👷</span><div class="prof-name">Oddiy ishchi</div><div class="prof-count">12 vakansiya</div></div>
+    <div class="prof-tile" onclick="profClick(this,'Quruvchi')"><span class="prof-emoji">🔨</span><div class="prof-name">Quruvchi</div><div class="prof-count">9 vakansiya</div></div>
+    <div class="prof-tile" onclick="profClick(this,'Tozalovchi')"><span class="prof-emoji">🧹</span><div class="prof-name">Tozalovchi</div><div class="prof-count">5 vakansiya</div></div>
+    <div class="prof-tile" onclick="profClick(this,'Ustoz')"><span class="prof-emoji">📚</span><div class="prof-name">Ustoz</div><div class="prof-count">11 vakansiya</div></div>
+    <div class="prof-tile" onclick="profClick(this,'Tarbiyachi')"><span class="prof-emoji">🧒</span><div class="prof-name">Tarbiyachi</div><div class="prof-count">4 vakansiya</div></div>
+    <div class="prof-tile" onclick="profClick(this,'1 kunlik ish')"><span class="prof-emoji">⚡</span><div class="prof-name">1 kunlik ish</div><div class="prof-count">Har kuni yangi</div></div>
+    <div class="prof-tile" onclick="profClick(this,'Officiant')"><span class="prof-emoji">🍽️</span><div class="prof-name">Officiant</div><div class="prof-count">6 vakansiya</div></div>
+    <div class="prof-tile" onclick="profClick(this,'Oshpaz')"><span class="prof-emoji">🍳</span><div class="prof-name">Oshpaz</div><div class="prof-count">7 vakansiya</div></div>
+    <div class="prof-tile" onclick="profClick(this,'Tarjimon')"><span class="prof-emoji">🌐</span><div class="prof-name">Tarjimon</div><div class="prof-count">3 vakansiya</div></div>
+    <div class="prof-tile" onclick="profClick(this,'Operator')"><span class="prof-emoji">🎬</span><div class="prof-name">Operator</div><div class="prof-count">5 vakansiya</div></div>
+    <div class="prof-tile" onclick="profClick(this,'Sartarosh')"><span class="prof-emoji">✂️</span><div class="prof-name">Sartarosh</div><div class="prof-count">4 vakansiya</div></div>
+    <div class="prof-tile" onclick="profClick(this,'Haydovchi')"><span class="prof-emoji">🚗</span><div class="prof-name">Haydovchi</div><div class="prof-count">10 vakansiya</div></div>
+    <div class="prof-tile" onclick="profClick(this,'Tikuvchi')"><span class="prof-emoji">🧵</span><div class="prof-name">Tikuvchi</div><div class="prof-count">6 vakansiya</div></div>
+  </div>
+
+  <!-- CTA card -->
+  <div class="card-glass" style="text-align:center;padding:40px 28px">
+    <div style="font-size:44px;margin-bottom:16px;animation:float 3s ease-in-out infinite">🔍</div>
+    <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--t0);margin-bottom:10px;letter-spacing:-1px">Kasbingiz ro'yxatda yo'qmi?</div>
+    <div style="font-size:13px;color:var(--t1);margin-bottom:26px;line-height:1.75;max-width:400px;margin-left:auto;margin-right:auto">Biz bilan to'g'ridan-to'g'ri bog'laning. Qoraqalpog'iston va butun O'zbekiston bo'yicha siz uchun mos ish topamiz!</div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <a href="tel:+998904237447"><button class="btn-primary">📞 Qo'ng'iroq</button></a>
+      <a href="https://t.me/+998904237447" target="_blank" rel="noopener noreferrer"><button class="btn-ghost">✈️ Telegram</button></a>
+      <a href="https://www.instagram.com/bekimbetov___/" target="_blank" rel="noopener noreferrer"><button class="btn-ghost">📸 Instagram</button></a>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <button class="btn-ghost" onclick="goTo(3)">← Orqaga</button>
+    <div class="progress-dots" id="dots-4"></div>
+    <button class="btn-primary" onclick="goTo(5)">Keyingisi →</button>
+  </div>
+</div>
+</section>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     PAGE 6 — FIKRLAR
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<section class="page" id="pg-5">
+<div class="page-inner">
+  <div class="eyebrow">06 · Fikrlar</div>
+  <h1 class="heading-xl">Fikrlar va <em>aloqa</em></h1>
+  <p class="lead">Foydalanuvchilarimizning fikrlari va siz ham o'z mulohazangizni qoldiring. Har bir fikr platformani yaxshilashga yordam beradi.</p>
+
+  <!-- Contacts repeated -->
+  <div class="card">
+    <div class="card-header">📡 Biz bilan bog'laning</div>
+    <div class="contact-grid">
+      <a class="contact-tile ct-tg" href="https://t.me/+998904237447" target="_blank" rel="noopener noreferrer">
+        <div class="ct-icon tg">✈️</div><div style="flex:1"><div class="ct-lbl">Telegram</div><div class="ct-val">+998 90 423 74 47</div></div><span class="ct-arr">→</span>
+      </a>
+      <a class="contact-tile ct-ig" href="https://www.instagram.com/bekimbetov___/" target="_blank" rel="noopener noreferrer">
+        <div class="ct-icon ig">📸</div><div style="flex:1"><div class="ct-lbl">Instagram</div><div class="ct-val">@bekimbetov___</div></div><span class="ct-arr">→</span>
+      </a>
+      <a class="contact-tile ct-ph" href="tel:+998904237447">
+        <div class="ct-icon ph">📞</div><div style="flex:1"><div class="ct-lbl">Telefon</div><div class="ct-val">+998 90 423 74 47</div></div><span class="ct-arr">→</span>
+      </a>
+      <a class="contact-tile ct-sm" href="sms:+998904237447?body=Salom!%20Ish%20Bor%20saytidan%20murojaat%20qilyapman.">
+        <div class="ct-icon sm">💬</div><div style="flex:1"><div class="ct-lbl">SMS</div><div class="ct-val">+998 90 423 74 47</div></div><span class="ct-arr">→</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Review form -->
+  <div class="card">
+    <div class="card-header">✍️ Fikr qoldiring</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Ismingiz <span class="req-star">*</span></label>
+        <input class="input" id="r-name" type="text" placeholder="Masalan: Dilnoza">
+        <div class="error-text" id="err-rname">Ism kiritish shart</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Rayon</label>
+        <select class="input" id="r-dist">
+          <option value="">— Tanlang —</option>
+          <option>Nukus shahri</option><option>Beruniy</option><option>Bozataw</option>
+          <option>Ellikqala</option><option>Kegeyli</option><option>Moynaq</option>
+          <option>Nukus tumani</option><option>Qanlıkól</option><option>Qaraózek</option>
+          <option>Qońırat</option><option>Chimboy</option><option>Shomanay</option>
+          <option>Taxiatosh</option><option>Taxtakópir</option><option>Tórtkúl</option>
+          <option>Xojeli</option><option>Ámiwdárya</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Baholang</label>
+      <div class="star-row" id="starRow">
+        <button class="star-btn" onclick="setRating(1)">★</button>
+        <button class="star-btn" onclick="setRating(2)">★</button>
+        <button class="star-btn" onclick="setRating(3)">★</button>
+        <button class="star-btn" onclick="setRating(4)">★</button>
+        <button class="star-btn" onclick="setRating(5)">★</button>
+      </div>
+      <div class="error-text" id="err-rating">Baholash zarur</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Fikringiz <span class="req-star">*</span></label>
+      <textarea class="input" id="r-text" placeholder="Sayt, xizmat yoki ish haqida fikringiz..."></textarea>
+      <div class="error-text" id="err-rtext">Fikr kiritish shart</div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn-primary" onclick="submitReview()">✅ Fikr yuborish</button>
+      <button class="btn-danger" onclick="clearReview()">🗑️ Tozalash</button>
+    </div>
+  </div>
+
+  <!-- Reviews list -->
+  <div class="card">
+    <div class="card-header">💬 Foydalanuvchi fikrlari</div>
+    <div class="reviews-list" id="reviewsList">
+      <div class="review-card">
+        <div class="review-header"><div class="review-avatar">A</div><div><div class="review-name">Aziz Nazarov</div><div class="review-stars" style="color:var(--gold)">★★★★★</div></div><div class="review-time">2 kun oldin</div></div>
+        <div class="review-body">Juda qulay platforma! 3 kunda ish topdim. Nukus shahri rayonidan murojaat qilgandim, tez javob berishdi. Rahmat!</div>
+      </div>
+      <div class="review-card">
+        <div class="review-header"><div class="review-avatar">G</div><div><div class="review-name">Gulnora Mambetova · Chimboy</div><div class="review-stars" style="color:var(--gold)">★★★★☆</div></div><div class="review-time">5 kun oldin</div></div>
+        <div class="review-body">Sayt juda zo'r ishlab turibdi. Ko'proq ish o'rinlari qo'shilsa yanada yaxshi bo'lardi. Chimboy rayonidan foydalanyapman.</div>
+      </div>
+      <div class="review-card">
+        <div class="review-header"><div class="review-avatar">B</div><div><div class="review-name">Behruz Toreev · Nukus</div><div class="review-stars" style="color:var(--gold)">★★★★★</div></div><div class="review-time">1 hafta oldin</div></div>
+        <div class="review-body">Qoraqalpog'iston uchun bunday platforma juda kerak edi! Haydovchilik ishiga 2 kunda joylashdim. Tavsiya qilaman!</div>
+      </div>
+      <div class="review-card">
+        <div class="review-header"><div class="review-avatar">M</div><div><div class="review-name">Maftuna Allaniyazova · To'rtko'l</div><div class="review-stars" style="color:var(--gold)">★★★☆☆</div></div><div class="review-time">2 hafta oldin</div></div>
+        <div class="review-body">Platforma yaxshi, ammo ba'zi kasblarda ma'lumot kam. Tikuvchilik bo'yicha ko'proq vakansiya qo'shilsa yaxshi bo'lardi.</div>
+      </div>
+      <div class="review-card">
+        <div class="review-header"><div class="review-avatar">D</div><div><div class="review-name">Dilshod Jumaev · Beruniy</div><div class="review-stars" style="color:var(--gold)">★★★★★</div></div><div class="review-time">3 hafta oldin</div></div>
+        <div class="review-body">Mobilograf sifatida ish topdim! Beruniy tumanidan bo'lsam ham Nukusda ish topishga yordam berishdi. A'lo daraja!</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <button class="btn-ghost" onclick="goTo(4)">← Orqaga</button>
+    <div class="progress-dots" id="dots-5"></div>
+    <button class="btn-primary" onclick="finishAll()">🎉 Yakunlash</button>
+  </div>
+</div>
+</section>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     JOB MODAL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<div class="modal-overlay" id="jobModal" onclick="handleModalClick(event)">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-badge"><span style="background:var(--jade);width:6px;height:6px;border-radius:50%;display:inline-block"></span>VAKANSIYA · FAOL</div>
+    <div class="modal-title" id="modal-title">Ish nomi</div>
+    <div class="modal-sub" id="modal-desc">Tavsif</div>
+    <div class="modal-grid">
+      <div class="modal-detail"><div class="detail-label">📍 Joylashuv</div><div class="detail-value" id="modal-loc">—</div></div>
+      <div class="modal-detail"><div class="detail-label">💰 Maosh</div><div class="detail-value green" id="modal-sal">—</div></div>
+      <div class="modal-detail"><div class="detail-label">⏰ Ish turi</div><div class="detail-value" id="modal-type">—</div></div>
+      <div class="modal-detail"><div class="detail-label">✅ Holat</div><div class="detail-value green">Faol — murojaat qiling</div></div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <a href="https://t.me/+998904237447" target="_blank" rel="noopener noreferrer"><button class="btn-primary">✈️ Telegram orqali murojaat</button></a>
+      <a href="tel:+998904237447"><button class="btn-ghost">📞 Qo'ng'iroq</button></a>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"><span class="toast-icon">✅</span><span id="toast-text">Muvaffaqiyatli!</span></div>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     JAVASCRIPT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<script>
+/* ─── STATE ─── */
+let currentPage = 0;
+let starRating = 0;
+let mapInstance = null;
+let mapLayers = { all: [], jobs: [], cities: [], qqr: [] };
+
+/* ─── PROGRESS DOTS INIT ─── */
+(function initDots() {
+  for (let p = 0; p < 6; p++) {
+    const c = document.getElementById('dots-' + p);
+    if (!c) continue;
+    for (let i = 0; i < 6; i++) {
+      const d = document.createElement('div');
+      d.className = 'pdot' + (i === p ? ' active' : '');
+      c.appendChild(d);
+    }
+  }
+})();
+
+/* ─── NAVIGATION ─── */
+function goTo(n) {
+  document.getElementById('pg-' + currentPage).classList.remove('active');
+  currentPage = n;
+  const pg = document.getElementById('pg-' + n);
+  pg.classList.add('active');
+  document.querySelectorAll('#navTabs button').forEach((b, i) => b.classList.toggle('active', i === n));
+  document.getElementById('progress-bar').style.width = ((n + 1) / 6 * 100) + '%';
+  document.getElementById('pageNum').textContent = n + 1;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (n === 2) initMap();
+}
+
+/* ─── HELPERS ─── */
+function showErr(id, show) {
+  const el = document.getElementById(id);
+  if (el) el.style.display = show ? 'block' : 'none';
+}
+function markField(id, err) {
+  const el = document.getElementById(id);
+  if (el) el.classList.toggle('invalid', err);
+}
+
+/* ─── PAGE 1 VALIDATION ─── */
+function validatePage1() {
+  const name  = (document.getElementById('f-name').value || '').trim();
+  const age   = parseInt(document.getElementById('f-age').value);
+  const phone = (document.getElementById('f-phone').value || '').trim();
+  const level = document.getElementById('f-level').value;
+  const profs = document.querySelectorAll('#profChecks .check-item.selected');
+
+  const ok = {
+    name:  name.length >= 2,
+    age:   !isNaN(age) && age >= 14 && age <= 70,
+    phone: phone.replace(/\D/g, '').length >= 9,
+    level: level !== '',
+    prof:  profs.length > 0
+  };
+
+  markField('f-name',  !ok.name);  showErr('err-name',  !ok.name);
+  markField('f-age',   !ok.age);   showErr('err-age',   !ok.age);
+  markField('f-phone', !ok.phone); showErr('err-phone', !ok.phone);
+  markField('f-level', !ok.level); showErr('err-level', !ok.level);
+  showErr('err-prof', !ok.prof);
+
+  if (!Object.values(ok).every(Boolean)) {
+    showToast('⚠️ Barcha majburiy maydonlarni to\'ldiring!', true); return;
+  }
+  showToast('✅ Ma\'lumotlar saqlandi!', false);
+  goTo(1);
+}
+
+/* ─── PAGE 2 VALIDATION ─── */
+function validatePage2() {
+  const sel = document.querySelectorAll('#districtGrid .district-tile.selected');
+  if (sel.length === 0) {
+    showErr('err-dist', true);
+    showToast('⚠️ Kamida 1 ta hudud tanlang!', true); return;
+  }
+  showErr('err-dist', false);
+  showToast('✅ Joylashuv saqlandi!', false);
+  goTo(2);
+}
+
+/* ─── TOGGLES ─── */
+function toggleCheck(el) { el.classList.toggle('selected'); }
+
+function toggleDist(el) {
+  el.classList.toggle('selected');
+  const sel = [...document.querySelectorAll('#districtGrid .district-tile.selected')].map(d => d.dataset.v);
+  const banner = document.getElementById('sel-banner');
+  if (sel.length > 0) {
+    banner.style.display = 'flex';
+    document.getElementById('sel-text').textContent = 'Tanlangan: ' + sel.join(', ');
+    showErr('err-dist', false);
+  } else {
+    banner.style.display = 'none';
+  }
+}
+
+/* ─── JOB MODAL ─── */
+function openJobModal(title, desc, loc, type, salary) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-desc').textContent  = desc;
+  document.getElementById('modal-loc').textContent   = loc;
+  document.getElementById('modal-type').textContent  = type;
+  document.getElementById('modal-sal').textContent   = salary;
+  document.getElementById('jobModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+  document.getElementById('jobModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function handleModalClick(e) { if (e.target.id === 'jobModal') closeModal(); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+/* ─── SEND CONTACT ─── */
+function sendContact() {
+  const name  = (document.getElementById('c-name').value || '').trim();
+  const phone = (document.getElementById('c-phone').value || '').trim();
+  let ok = true;
+  if (name.length < 2) { markField('c-name', true); showErr('err-cname', true); ok = false; }
+  else { markField('c-name', false); showErr('err-cname', false); }
+  if (phone.replace(/\D/g, '').length < 9) { markField('c-phone', true); showErr('err-cphone', true); ok = false; }
+  else { markField('c-phone', false); showErr('err-cphone', false); }
+  if (!ok) { showToast('⚠️ Majburiy maydonlarni to\'ldiring!', true); return; }
+  const job = document.getElementById('c-job').value;
+  const msg = (document.getElementById('c-msg').value || '').trim();
+  const text = encodeURIComponent(`📋 Yangi murojaat!\n\n👤 Ism: ${name}\n📞 Telefon: ${phone}\n💼 Ish: ${job || 'Ko\'rsatilmagan'}\n📝 Xabar: ${msg || '—'}`);
+  window.open(`https://t.me/+998904237447?text=${text}`, '_blank', 'noopener,noreferrer');
+  ['c-name','c-phone','c-msg'].forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('c-job').value = '';
+  showToast('✅ Murojaatingiz Telegram orqali yuborildi!', false);
+}
+
+/* ─── PROF CLICK ─── */
+function profClick(el, name) {
+  el.style.transform = 'scale(0.94)';
+  setTimeout(() => el.style.transform = '', 200);
+  window.open(`https://t.me/+998904237447?text=${encodeURIComponent('Salom! ' + name + ' bo\'yicha ish haqida ma\'lumot olmoqchiman.')}`, '_blank', 'noopener,noreferrer');
+  showToast('✅ ' + name + ' — Telegram ochilmoqda...', false);
+}
+
+/* ─── STAR RATING ─── */
+function setRating(n) {
+  starRating = n;
+  document.querySelectorAll('.star-btn').forEach((s, i) => s.classList.toggle('lit', i < n));
+  showErr('err-rating', false);
+}
+// Hover preview
+document.querySelectorAll('.star-btn').forEach((btn, idx) => {
+  btn.addEventListener('mouseenter', () => {
+    document.querySelectorAll('.star-btn').forEach((s, i) => s.style.color = i <= idx ? 'var(--gold)' : '');
+  });
+  btn.addEventListener('mouseleave', () => {
+    document.querySelectorAll('.star-btn').forEach((s, i) => s.style.color = i < starRating ? 'var(--gold)' : '');
+  });
+});
+
+/* ─── SUBMIT REVIEW ─── */
+function submitReview() {
+  const name = (document.getElementById('r-name').value || '').trim();
+  const text = (document.getElementById('r-text').value || '').trim();
+  let ok = true;
+  if (name.length < 2) { markField('r-name', true); showErr('err-rname', true); ok = false; }
+  else { markField('r-name', false); showErr('err-rname', false); }
+  if (!starRating) { showErr('err-rating', true); ok = false; }
+  if (text.length < 5) { markField('r-text', true); showErr('err-rtext', true); ok = false; }
+  else { markField('r-text', false); showErr('err-rtext', false); }
+  if (!ok) { showToast('⚠️ Barcha maydonlarni to\'ldiring!', true); return; }
+  const dist  = document.getElementById('r-dist').value;
+  const stars = '★'.repeat(starRating) + '☆'.repeat(5 - starRating);
+  const div   = document.createElement('div');
+  div.className = 'review-card';
+  div.style.borderColor = 'var(--b1)';
+  div.innerHTML = `
+    <div class="review-header">
+      <div class="review-avatar">${name[0].toUpperCase()}</div>
+      <div><div class="review-name">${esc(name)}${dist ? ' · ' + esc(dist) : ''}</div><div class="review-stars" style="color:var(--gold)">${stars}</div></div>
+      <div class="review-time">Hozir</div>
+    </div>
+    <div class="review-body">${esc(text)}</div>`;
+  document.getElementById('reviewsList').prepend(div);
+  div.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  clearReview();
+  showToast('🙏 Fikringiz uchun rahmat!', false);
+}
+function clearReview() {
+  document.getElementById('r-name').value = '';
+  document.getElementById('r-text').value = '';
+  document.getElementById('r-dist').value = '';
+  starRating = 0;
+  document.querySelectorAll('.star-btn').forEach(s => { s.classList.remove('lit'); s.style.color = ''; });
+}
+function esc(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ─── FINISH ─── */
+function finishAll() {
+  showToast('🎉 Tabriklaymiz! Profilingiz to\'ldirildi. Tez orada siz bilan bog\'lanamiz!', false);
+  setTimeout(() => goTo(0), 3500);
+}
+
+/* ─── TOAST ─── */
+let toastTimer;
+function showToast(msg, isErr) {
+  clearTimeout(toastTimer);
+  const t = document.getElementById('toast');
+  t.querySelector('.toast-icon').textContent = isErr ? '⚠️' : '✅';
+  t.style.borderColor = isErr ? 'rgba(255,77,109,0.4)' : 'var(--b1)';
+  t.style.background  = isErr ? 'rgba(30,8,12,0.95)' : 'var(--bg-2)';
+  document.getElementById('toast-text').textContent = msg;
+  t.classList.add('visible');
+  toastTimer = setTimeout(() => t.classList.remove('visible'), 4200);
+}
+
+/* ─── PHONE FORMAT ─── */
+document.querySelectorAll('input[type=tel]').forEach(inp => {
+  inp.addEventListener('input', function () {
+    let v = this.value.replace(/\D/g, '');
+    if (v.length > 0 && !this.value.startsWith('+')) this.value = '+' + v;
+  });
+});
+
+/* ═══════════════════════════════════════
+   REAL MAP — Leaflet + OpenStreetMap
+   Full Uzbekistan + Karakalpakstan
+═══════════════════════════════════════ */
+const QQR_DISTRICTS = [
+  { name: 'Nukus (Poytaxt)', lat: 42.4606, lng: 59.6166, pop: '310,000', type: 'capital', emoji: '🏙️', jobs: 'Barcha kasblar' },
+  { name: 'Nukus tumani', lat: 42.65, lng: 59.45, pop: '~95,000', type: 'qqr', emoji: '🏘️', jobs: 'Quruvchi, Tozalovchi' },
+  { name: "Xo'jayli", lat: 42.4002, lng: 59.4647, pop: '~140,000', type: 'city', emoji: '🌆', jobs: 'Tikuvchi, Tarbiyachi' },
+  { name: 'Taxiatosh', lat: 42.3556, lng: 59.5867, pop: '~80,000', type: 'city', emoji: '🏭', jobs: 'Quruvchi, Ishchi' },
+  { name: 'Chimboy (Shimbay)', lat: 42.9333, lng: 59.7833, pop: '~180,000', type: 'qqr', emoji: '🏘️', jobs: 'Oshpaz, Officiant' },
+  { name: 'Beruniy', lat: 41.6989, lng: 60.7503, pop: '~220,000', type: 'qqr', emoji: '🏘️', jobs: 'Quruvchi, Mobilograf' },
+  { name: 'Ellikqala (Bostan)', lat: 42.0, lng: 60.7, pop: '~155,000', type: 'qqr', emoji: '🌾', jobs: 'Ustoz, Haydovchi' },
+  { name: 'Kegeyli', lat: 42.7833, lng: 59.6, pop: '~105,000', type: 'qqr', emoji: '🏘️', jobs: 'Sartarosh, Ishchi' },
+  { name: "Amudaryo (Mang'it)", lat: 41.8333, lng: 60.0833, pop: '~110,000', type: 'qqr', emoji: '🌊', jobs: 'Haydovchi, Quruvchi' },
+  { name: "To'rtko'l", lat: 41.5667, lng: 61.0, pop: '~80,000', type: 'city', emoji: '🌆', jobs: 'Tikuvchi, Operator' },
+  { name: "Qo'ng'irot", lat: 43.0667, lng: 58.9, pop: '~75,000', type: 'city', emoji: '🏭', jobs: 'Barcha kasblar' },
+  { name: 'Moynaq', lat: 43.7667, lng: 59.0167, pop: '~40,000', type: 'qqr', emoji: '🌊', jobs: '1 kunlik ish' },
+  { name: "Taxtako'pir", lat: 43.6, lng: 59.85, pop: '~45,000', type: 'qqr', emoji: '🏜️', jobs: 'Quruvchi, Ishchi' },
+  { name: 'Shomanay', lat: 42.15, lng: 59.05, pop: '~50,000', type: 'qqr', emoji: '🏜️', jobs: 'Haydovchi, Ishchi' },
+  { name: "Qarao'zek", lat: 43.3, lng: 60.5, pop: '~55,000', type: 'qqr', emoji: '🌾', jobs: 'Ustoz, Tarbiyachi' },
+  { name: "Qanliyo'l", lat: 42.45, lng: 59.95, pop: '~60,000', type: 'qqr', emoji: '🌾', jobs: 'Tozalovchi, Oshpaz' },
+  { name: 'Bozataw', lat: 41.55, lng: 60.35, pop: '~70,000', type: 'qqr', emoji: '🌾', jobs: 'Tikuvchi, Ustoz' },
+];
+
+// Major Uzbekistan cities (outside QQR)
+const UZ_CITIES = [
+  { name: 'Toshkent', lat: 41.2995, lng: 69.2401, pop: '3.06M', type: 'uz-capital', emoji: '🏙️' },
+  { name: 'Samarqand', lat: 39.6542, lng: 66.9597, pop: '600K+', type: 'uz-city', emoji: '🕌' },
+  { name: "Buxoro", lat: 39.7747, lng: 64.4286, pop: '280K+', type: 'uz-city', emoji: '🕌' },
+  { name: "Namangan", lat: 40.9983, lng: 71.6726, pop: '600K+', type: 'uz-city', emoji: '🌆' },
+  { name: "Andijon", lat: 40.7828, lng: 72.3442, pop: '420K+', type: 'uz-city', emoji: '🌆' },
+  { name: "Farg'ona", lat: 40.3864, lng: 71.7864, pop: '360K+', type: 'uz-city', emoji: '🌆' },
+  { name: "Qarshi", lat: 38.8600, lng: 65.8000, pop: '260K+', type: 'uz-city', emoji: '🌆' },
+  { name: "Urganch", lat: 41.5500, lng: 60.6333, pop: '200K+', type: 'uz-city', emoji: '🌆' },
+];
+
+// Job locations in QQR
+const JOB_LOCATIONS = [
+  { name: 'Nukus — Ko\'p ish o\'rinlari', lat: 42.46, lng: 59.62, jobs: 'Mobilograf, Haydovchi, Tozalovchi, Ustoz', salary: '$200–600/oy' },
+  { name: 'Beruniy — Qurilish ishlari', lat: 41.70, lng: 60.75, jobs: 'Quruvchi, Ta\'mirchi, Oddiy ishchi', salary: '$300–700/oy' },
+  { name: 'Chimboy — Restoran & Kafe', lat: 42.93, lng: 59.78, jobs: 'Oshpaz, Officiant, Sartarosh', salary: '$200–450/oy' },
+  { name: "Xo'jayli — Tikuvchilik", lat: 42.40, lng: 59.47, jobs: 'Tikuvchi, Tarbiyachi, Ustoz', salary: '$200–500/oy' },
+  { name: "To'rtko'l — Media & Tarjimon", lat: 41.57, lng: 61.0, jobs: 'Operator, Tarjimon, Mobilograf', salary: '$250–500/oy' },
+  { name: "Qo'ng'irot — Sanoat va ishchi", lat: 43.07, lng: 58.90, jobs: 'Barcha kasb yo\'nalishlari', salary: '$200–600/oy' },
+];
+
+function initMap() {
+  if (mapInstance) return;
+
+  mapInstance = L.map('map', {
+    center: [41.5, 62.0],
+    zoom: 5.5,
+    zoomControl: true,
+    attributionControl: false,
+    preferCanvas: true
+  });
+
+  // Dark tile layer — CartoDB Dark Matter (most accurate for dark theme)
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    maxZoom: 19,
+    subdomains: 'abcd',
+    attribution: '© OpenStreetMap contributors © CARTO'
+  }).addTo(mapInstance);
+
+  // Small attribution
+  L.control.attribution({ prefix: false }).addAttribution('© OpenStreetMap · CARTO').addTo(mapInstance);
+
+  // ── QQR district markers (green)
+  QQR_DISTRICTS.forEach(d => {
+    const isCapital = d.type === 'capital';
+    const isCity    = d.type === 'city';
+    const size = isCapital ? 20 : isCity ? 14 : 11;
+    const color = isCapital ? '#FF6B6B' : '#00FFB2';
+    const glow  = isCapital ? 'rgba(255,107,107,0.5)' : 'rgba(0,255,178,0.5)';
+
+    const icon = L.divIcon({
+      className: '',
+      html: `<div style="
+        width:${size}px;height:${size}px;border-radius:50%;
+        background:${color};border:2px solid rgba(255,255,255,0.35);
+        box-shadow:0 0 ${size*1.5}px ${glow},0 2px 8px rgba(0,0,0,0.7);
+        cursor:pointer;transition:transform 0.2s;
+        animation:pulse_m 2.5s ease-in-out infinite;
+      " onmouseover="this.style.transform='scale(1.5)'" onmouseout="this.style.transform='scale(1)'"></div>`,
+      iconSize: [size, size], iconAnchor: [size/2, size/2]
+    });
+
+    const m = L.marker([d.lat, d.lng], { icon })
+      .bindPopup(`
+        <div style="font-family:'DM Sans',sans-serif;min-width:180px">
+          <div style="font-size:16px;margin-bottom:6px">${d.emoji}</div>
+          <div style="font-size:14px;font-weight:700;color:#F0F8FF;margin-bottom:6px">${d.name}</div>
+          <div style="font-size:11px;color:#A0BDD8;margin-bottom:3px">👥 Aholi: <b style="color:#00FFB2">${d.pop}</b></div>
+          <div style="font-size:11px;color:#A0BDD8;margin-bottom:3px">📍 Qoraqalpog'iston Resp.</div>
+          ${d.jobs ? `<div style="font-size:10px;color:#F5C842;margin-top:8px;padding:4px 8px;background:rgba(245,200,66,0.1);border-radius:6px;border:1px solid rgba(245,200,66,0.2)">💼 ${d.jobs}</div>` : ''}
+        </div>`, { maxWidth: 240 })
+      .addTo(mapInstance);
+
+    mapLayers.all.push(m);
+    if (isCapital || isCity) mapLayers.cities.push(m);
+    mapLayers.qqr.push(m);
+  });
+
+  // ── Uzbekistan city markers (blue)
+  UZ_CITIES.forEach(d => {
+    const isUzCap = d.type === 'uz-capital';
+    const size  = isUzCap ? 16 : 10;
+    const color = isUzCap ? '#60A8FF' : '#4080C0';
+    const glow  = 'rgba(96,168,255,0.4)';
+
+    const icon = L.divIcon({
+      className: '',
+      html: `<div style="
+        width:${size}px;height:${size}px;border-radius:50%;
+        background:${color};border:2px solid rgba(255,255,255,0.25);
+        box-shadow:0 0 ${size*1.2}px ${glow},0 2px 6px rgba(0,0,0,0.6);
+        cursor:pointer;transition:transform 0.2s;
+      " onmouseover="this.style.transform='scale(1.5)'" onmouseout="this.style.transform='scale(1)'"></div>`,
+      iconSize: [size, size], iconAnchor: [size/2, size/2]
+    });
+
+    const m = L.marker([d.lat, d.lng], { icon })
+      .bindPopup(`
+        <div style="font-family:'DM Sans',sans-serif">
+          <div style="font-size:16px;margin-bottom:6px">${d.emoji}</div>
+          <div style="font-size:14px;font-weight:700;color:#F0F8FF;margin-bottom:5px">${d.name}</div>
+          <div style="font-size:11px;color:#A0BDD8">👥 Aholi: <b style="color:#60A8FF">${d.pop}</b></div>
+          <div style="font-size:11px;color:#A0BDD8;margin-top:2px">📍 O'zbekiston Respublikasi</div>
+        </div>`, { maxWidth: 220 })
+      .addTo(mapInstance);
+
+    mapLayers.all.push(m);
+    mapLayers.cities.push(m);
+  });
+
+  // ── Job location markers (gold badge)
+  JOB_LOCATIONS.forEach(j => {
+    const icon = L.divIcon({
+      className: '',
+      html: `<div style="
+        background:linear-gradient(135deg,#F5C842,#E0A800);color:#050A14;
+        border-radius:10px;padding:4px 9px;font-size:8px;font-weight:800;
+        font-family:'DM Sans',sans-serif;
+        box-shadow:0 4px 16px rgba(245,200,66,0.55),0 2px 8px rgba(0,0,0,0.7);
+        cursor:pointer;white-space:nowrap;letter-spacing:0.3px;
+        transition:transform 0.15s;
+      " onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">💼 ISH</div>`,
+      iconSize: [44, 22], iconAnchor: [22, 11]
+    });
+
+    const m = L.marker([j.lat, j.lng], { icon })
+      .bindPopup(`
+        <div style="font-family:'DM Sans',sans-serif;min-width:200px">
+          <div style="font-size:14px;font-weight:700;color:#F0F8FF;margin-bottom:7px">💼 ${j.name}</div>
+          <div style="font-size:11px;color:#A0BDD8;margin-bottom:4px">🔧 ${j.jobs}</div>
+          <div style="font-size:12px;color:#00FFB2;font-weight:700;margin-bottom:12px">💰 ${j.salary}</div>
+          <a href="https://t.me/+998904237447" target="_blank" style="
+            display:inline-flex;align-items:center;gap:5px;
+            background:linear-gradient(135deg,#00FFB2,#00CC8E);
+            color:#050A14;border-radius:7px;padding:7px 14px;
+            font-size:11px;font-weight:700;text-decoration:none;
+          ">✈️ Telegram murojaat</a>
+        </div>`, { maxWidth: 260 })
+      .addTo(mapInstance);
+
+    mapLayers.all.push(m);
+    mapLayers.jobs.push(m);
+  });
+
+  // Add pulse animation CSS for map markers
+  const style = document.createElement('style');
+  style.textContent = `
+    @keyframes pulse_m {
+      0%,100% { box-shadow: inherit; }
+      50% { transform: scale(1.2); }
+    }
+  `;
+  document.head.appendChild(style);
+}
+
+// Map filter buttons
+function setActiveMapBtn(id) {
+  document.querySelectorAll('.map-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function mapFilterAll() {
+  if (!mapInstance) return;
+  setActiveMapBtn('btn-all');
+  [...mapLayers.all].forEach(m => mapInstance.addLayer(m));
+  mapInstance.flyTo([41.5, 62.0], 5.5, { duration: 1.5 });
+}
+function mapFilterJobs() {
+  if (!mapInstance) return;
+  setActiveMapBtn('btn-jobs');
+  mapLayers.cities.forEach(m => mapInstance.removeLayer(m));
+  mapLayers.jobs.forEach(m => mapInstance.addLayer(m));
+  mapInstance.flyTo([42.4, 59.9], 7.5, { duration: 1.5 });
+}
+function mapFilterCities() {
+  if (!mapInstance) return;
+  setActiveMapBtn('btn-cities');
+  mapLayers.jobs.forEach(m => mapInstance.removeLayer(m));
+  [...mapLayers.cities].forEach(m => mapInstance.addLayer(m));
+  mapInstance.flyTo([41.5, 62.0], 5.5, { duration: 1.5 });
+}
+function mapFilterQQR() {
+  if (!mapInstance) return;
+  setActiveMapBtn('btn-qqr');
+  mapLayers.jobs.forEach(m => mapInstance.removeLayer(m));
+  [...mapLayers.qqr].forEach(m => mapInstance.addLayer(m));
+  mapLayers.cities.filter(m => !mapLayers.qqr.includes(m)).forEach(m => mapInstance.removeLayer(m));
+  mapInstance.flyTo([42.4, 59.9], 7, { duration: 1.5 });
+}
+
+/* ─── MAP SEARCH ─── */
+const SEARCH_DB = [
+  ...QQR_DISTRICTS.map(d => ({ name: d.name, sub: 'QQ Respublika hududi', lat: d.lat, lng: d.lng, emoji: d.emoji })),
+  ...UZ_CITIES.map(d => ({ name: d.name, sub: "O'zbekiston shahri", lat: d.lat, lng: d.lng, emoji: d.emoji })),
+  { name: 'Amudaryo (daryo)', sub: 'Tabiiy ob\'ekt', lat: 41.9, lng: 60.2, emoji: '🌊' },
+  { name: 'Orol dengizi', sub: 'Tabiiy ob\'ekt', lat: 45.0, lng: 59.5, emoji: '🌊' },
+  { name: 'Savitsky muzey', sub: 'Madaniyat · Nukus', lat: 42.465, lng: 59.614, emoji: '🏛️' },
+  { name: 'Nukus universiteti', sub: "Ta'lim · Nukus", lat: 42.468, lng: 59.60, emoji: '🎓' },
+  { name: 'Taxiatosh GES', sub: 'Sanoat · Taxiatosh', lat: 42.355, lng: 59.587, emoji: '⚡' },
+  { name: 'Qo\'ng\'irot soda zavodi', sub: "Sanoat · Qo'ng'irot", lat: 43.07, lng: 58.9, emoji: '🏭' },
+];
+
+const srField = document.getElementById('mapSearch');
+const srBox   = document.getElementById('searchResults');
+const srClear = document.getElementById('searchClear');
+
+srField.addEventListener('input', function () {
+  const q = this.value.trim().toLowerCase();
+  srClear.style.display = q ? 'block' : 'none';
+  if (!q) { srBox.style.display = 'none'; return; }
+  const hits = SEARCH_DB.filter(x =>
+    x.name.toLowerCase().includes(q) || x.sub.toLowerCase().includes(q)
+  ).slice(0, 8);
+  if (hits.length === 0) {
+    srBox.innerHTML = '<div class="sr-empty">🔍 Hech narsa topilmadi</div>';
+    srBox.style.display = 'block'; return;
+  }
+  srBox.innerHTML = hits.map(x => `
+    <div class="sr-row" onclick="goToPlace(${x.lat},${x.lng},'${x.name.replace(/'/g,"\\'")}')">
+      <span class="sr-ico">${x.emoji}</span>
+      <div><div class="sr-name">${x.name}</div><div class="sr-sub">${x.sub}</div></div>
+    </div>`).join('');
+  srBox.style.display = 'block';
+});
+
+function goToPlace(lat, lng, name) {
+  if (!mapInstance) initMap();
+  srBox.style.display = 'none';
+  srField.value = name;
+  srClear.style.display = 'block';
+  mapInstance.flyTo([lat, lng], 13, { duration: 1.8, easeLinearity: 0.3 });
+  L.popup({ closeButton: true })
+    .setLatLng([lat, lng])
+    .setContent(`<div style="font-family:'DM Sans',sans-serif"><b style="color:#F0F8FF;font-size:13px">📍 ${name}</b></div>`)
+    .openOn(mapInstance);
+}
+
+function clearMapSearch() {
+  srField.value = '';
+  srBox.style.display = 'none';
+  srClear.style.display = 'none';
+  srField.focus();
+}
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.search-wrap')) srBox.style.display = 'none';
+});
+</script>
+</body>
+</html>
